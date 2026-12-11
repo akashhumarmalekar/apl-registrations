@@ -913,7 +913,7 @@
     </div>
     <div class="btn-row" style="margin-bottom:12px;">
       <input type="text" class="filter-input" id="registeredFilterInput" placeholder="Filter by name, mobile, followup, or category..." style="flex:1 1 260px;">
-      <select class="filter-input" id="registeredSortSel" style="flex:0 0 auto;width:auto;" aria-label="Sort by"><option value="fullName:1">Sort: Name A–Z</option><option value="fullName:-1">Sort: Name Z–A</option><option value="followup:1">Sort: Followup A–Z</option><option value="followup:-1">Sort: Followup Z–A</option><option value="mobile:1">Sort: Mobile low→high</option><option value="mobile:-1">Sort: Mobile high→low</option><option value="category:1">Sort: Category A–Z</option><option value="category:-1">Sort: Category Z–A</option><option value="tshirt:1">Sort: T-shirt XS→3XL</option><option value="tshirt:-1">Sort: T-shirt 3XL→XS</option></select>
+      <select class="filter-input" id="registeredSortSel" style="flex:0 0 auto;width:auto;" aria-label="Sort by"><option value="fullName:1">Sort: Name A–Z</option><option value="fullName:-1">Sort: Name Z–A</option><option value="followup:1">Sort: Followup A–Z</option><option value="followup:-1">Sort: Followup Z–A</option><option value="mobile:1">Sort: Mobile low→high</option><option value="mobile:-1">Sort: Mobile high→low</option><option value="category:1">Sort: Category A–Z</option><option value="category:-1">Sort: Category Z–A</option><option value="tshirt:1">Sort: T-shirt XS→4XL</option><option value="tshirt:-1">Sort: T-shirt 4XL→XS</option></select>
     </div>
     <div id="tshirtSummary" class="ts-summary"></div>
     <div id="registeredTableWrap"></div>
@@ -1008,7 +1008,7 @@
         <option value="status:1">Sort: Not Registered first</option><option value="status:-1">Sort: Registered first</option>
         <option value="category:1">Sort: Category A–Z</option><option value="category:-1">Sort: Category Z–A</option>
         <option value="team:1">Sort: Team A–Z</option><option value="team:-1">Sort: Team Z–A</option>
-        <option value="tshirt:1">Sort: T-shirt XS→3XL</option><option value="tshirt:-1">Sort: T-shirt 3XL→XS</option>
+        <option value="tshirt:1">Sort: T-shirt XS→4XL</option><option value="tshirt:-1">Sort: T-shirt 4XL→XS</option>
         <option value="reference:1">Sort: Reference A–Z</option><option value="reference:-1">Sort: Reference Z–A</option>
       </select>
       <select class="filter-input" id="recordsStatusFilter" style="flex:0 0 auto;width:auto;"><option value="all">All statuses</option><option value="reg">Registered</option><option value="pend">Not Registered</option><option value="reserved">Reserved (registered, no team)</option></select>
@@ -1237,8 +1237,8 @@ const NOT_REGISTERED = "Not Registered";
 
 // ---------------- T-shirt size ----------------
 // The choices offered in every T-shirt dropdown. Edit this list to change them.
-const TSHIRT_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
-const TSHIRT_ALIAS = { xs: 'XS', xsmall: 'XS', extrasmall: 'XS', s: 'S', small: 'S', m: 'M', medium: 'M', l: 'L', large: 'L', xl: 'XL', extralarge: 'XL', xxl: 'XXL', '2xl': 'XXL', xxxl: '3XL', '3xl': '3XL' };
+const TSHIRT_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'];
+const TSHIRT_ALIAS = { xs: 'XS', xsmall: 'XS', extrasmall: 'XS', s: 'S', small: 'S', m: 'M', medium: 'M', l: 'L', large: 'L', xl: 'XL', extralarge: 'XL', xxl: 'XXL', '2xl': 'XXL', xxxl: '3XL', '3xl': '3XL', xxxxl: '4XL', '4xl': '4XL' };
 function normalizeTshirt(raw) {
   const t = String(raw == null ? '' : raw).trim().replace(/\s+/g, ' ');
   if (!t) return '';
