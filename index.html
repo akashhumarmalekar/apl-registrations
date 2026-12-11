@@ -3864,7 +3864,7 @@ function teamCardHtml(name, players, isUnassigned) {
   const share = isUnassigned ? ''
     : `<button type="button" class="team-share-btn" data-team="${escapeHtml(name)}" title="Share ${escapeHtml(name)} on WhatsApp as an image" aria-label="Share ${escapeHtml(name)} as an image">${TEAM_SHARE_ICON}<span>Share</span></button>`;
   return `<div class="team-card${isUnassigned ? ' unassigned' : ''}">
-    <div class="team-head"><div class="team-badge">${isUnassigned ? '\u2013' : escapeHtml(teamInitials(name))}</div><div class="team-title"><h3>${escapeHtml(name)}</h3><span class="team-count">${players.length} player${players.length === 1 ? '' : 's'}</span></div>${share}</div>
+    <div class="team-head"><div class="team-badge">${isUnassigned ? 'R' : escapeHtml(teamInitials(name))}</div><div class="team-title"><h3>${escapeHtml(name)}</h3><span class="team-count">${players.length} player${players.length === 1 ? '' : 's'}</span></div>${share}</div>
     <div class="team-chips">${chips}</div>
     <div class="team-scroll"><table class="team-tbl"><thead><tr><th>#</th><th>Player</th><th>Mobile</th></tr></thead><tbody>${rows}</tbody></table></div>
   </div>`;
@@ -3908,12 +3908,13 @@ async function shareTeamImage(teamName, btn) {
 function renderTeams() {
   const wrap = document.getElementById('teamsWrap');
   if (!wrap) return;
-  const { teams, unassigned } = buildTeamGroups();
+  const { teams } = buildTeamGroups();
+  const reserved = reservedPlayers();
   document.getElementById('teamsCount').textContent = teams.length;
   const inTeams = teams.reduce((s, t) => s + t.players.length, 0);
   const stats = document.getElementById('teamsStats');
   if (stats) stats.innerHTML = teams.length
-    ? [['Teams', teams.length], ['Players in teams', inTeams], ['Not in a team', unassigned.length], ['Total players', participants.length]]
+    ? [['Teams', teams.length], ['Players in teams', inTeams], ['Reserved players', reserved.length], ['Total players', participants.length]]
         .map(([l, v]) => `<div class="stat-card"><div class="label">${l}</div><div class="value">${v}</div></div>`).join('')
     : '';
   if (!teams.length) {
@@ -3921,7 +3922,7 @@ function renderTeams() {
     return;
   }
   wrap.innerHTML = teams.map(t => teamCardHtml(t.name, t.players, false)).join('')
-    + (unassigned.length ? teamCardHtml('Not in any team', unassigned, true) : '');
+    + (reserved.length ? teamCardHtml('Reserved players', reserved, true) : '');
 }
 
 function downloadTeamsXlsx() {
@@ -4025,14 +4026,14 @@ function drawTeamPdfBlockHead(doc, team, y, chips, contentW) {
   return cy + chips.height + gap; // where the table starts
 }
 
-// Reserved players = registered players who are not in any team. They are printed after the teams.
-function reservedPlayersForPdf() {
+// Reserved players = registered players who are not in any team. Shown on the Teams tab and printed after the teams in the PDF.
+function reservedPlayers() {
   return buildTeamGroups().unassigned.filter(p => p.status === REGISTERED);
 }
 
 function downloadTeamsPdf(withFollowup = true) {
   const { teams } = buildTeamGroups();
-  const reserved = reservedPlayersForPdf();
+  const reserved = reservedPlayers();
   if (!teams.length && !reserved.length) { alert('No teams assigned yet.'); return; }
   const blocks = teams.concat(reserved.length ? [{ name: 'Reserved Players', players: reserved, reserve: true }] : []);
   if (!window.jspdf || !window.jspdf.jsPDF) {
