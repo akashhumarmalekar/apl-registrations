@@ -389,6 +389,15 @@
   .st-pill { display:inline-block; padding:3px 11px; border-radius:999px; font-size:12.5px; font-weight:700; white-space:nowrap; background:var(--pill-bg); color:var(--muted); }
   .st-pill.reg { background:var(--green-bg); color:var(--green); }
   .st-pill.reserved { background:var(--amber-bg); color:var(--amber); }
+  /* T-shirt size */
+  select.tshirt-sel { width:auto; min-width:92px; border-color:var(--border); background:var(--card); cursor:pointer; }
+  select.tshirt-sel.saved { border-color:var(--green); box-shadow:0 0 0 3px var(--green-bg, rgba(20,160,90,.18)); }
+  .ts-summary { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 12px; }
+  .ts-summary:empty { display:none; }
+  .ts-label { margin-right:4px; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .ts-chip { display:inline-flex; align-items:center; gap:6px; padding:2px 3px 2px 10px; font-size:12.5px; font-weight:700; color:var(--navy-2); background:var(--card); border:1px solid var(--border); border-radius:999px; }
+  .ts-chip b { min-width:20px; padding:1px 6px; border-radius:999px; text-align:center; font-size:11.5px; color:#fff; background:var(--navy-2); }
+  .ts-chip.unset { color:var(--amber); } .ts-chip.unset b { background:var(--amber); }
   .muted-dash { color:var(--muted); }
   .tname-display { margin-right:8px; font-family:var(--display); font-size:22px; font-weight:800; letter-spacing:-.02em; word-break:break-word; }
   .auto-toggle { display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:600; color:var(--muted); cursor:pointer; }
@@ -904,8 +913,9 @@
     </div>
     <div class="btn-row" style="margin-bottom:12px;">
       <input type="text" class="filter-input" id="registeredFilterInput" placeholder="Filter by name, mobile, followup, or category..." style="flex:1 1 260px;">
-      <select class="filter-input" id="registeredSortSel" style="flex:0 0 auto;width:auto;" aria-label="Sort by"><option value="fullName:1">Sort: Name A–Z</option><option value="fullName:-1">Sort: Name Z–A</option><option value="followup:1">Sort: Followup A–Z</option><option value="followup:-1">Sort: Followup Z–A</option><option value="mobile:1">Sort: Mobile low→high</option><option value="mobile:-1">Sort: Mobile high→low</option><option value="category:1">Sort: Category A–Z</option><option value="category:-1">Sort: Category Z–A</option></select>
+      <select class="filter-input" id="registeredSortSel" style="flex:0 0 auto;width:auto;" aria-label="Sort by"><option value="fullName:1">Sort: Name A–Z</option><option value="fullName:-1">Sort: Name Z–A</option><option value="followup:1">Sort: Followup A–Z</option><option value="followup:-1">Sort: Followup Z–A</option><option value="mobile:1">Sort: Mobile low→high</option><option value="mobile:-1">Sort: Mobile high→low</option><option value="category:1">Sort: Category A–Z</option><option value="category:-1">Sort: Category Z–A</option><option value="tshirt:1">Sort: T-shirt XS→3XL</option><option value="tshirt:-1">Sort: T-shirt 3XL→XS</option></select>
     </div>
+    <div id="tshirtSummary" class="ts-summary"></div>
     <div id="registeredTableWrap"></div>
   </section>
 
@@ -998,6 +1008,7 @@
         <option value="status:1">Sort: Not Registered first</option><option value="status:-1">Sort: Registered first</option>
         <option value="category:1">Sort: Category A–Z</option><option value="category:-1">Sort: Category Z–A</option>
         <option value="team:1">Sort: Team A–Z</option><option value="team:-1">Sort: Team Z–A</option>
+        <option value="tshirt:1">Sort: T-shirt XS→3XL</option><option value="tshirt:-1">Sort: T-shirt 3XL→XS</option>
         <option value="reference:1">Sort: Reference A–Z</option><option value="reference:-1">Sort: Reference Z–A</option>
       </select>
       <select class="filter-input" id="recordsStatusFilter" style="flex:0 0 auto;width:auto;"><option value="all">All statuses</option><option value="reg">Registered</option><option value="pend">Not Registered</option><option value="reserved">Reserved (registered, no team)</option></select>
@@ -1223,6 +1234,31 @@ const SAMPLE_PARTICIPANTS = [
 
 const REGISTERED = "Registered";
 const NOT_REGISTERED = "Not Registered";
+
+// ---------------- T-shirt size ----------------
+// The choices offered in every T-shirt dropdown. Edit this list to change them.
+const TSHIRT_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
+const TSHIRT_ALIAS = { xs: 'XS', xsmall: 'XS', extrasmall: 'XS', s: 'S', small: 'S', m: 'M', medium: 'M', l: 'L', large: 'L', xl: 'XL', extralarge: 'XL', xxl: 'XXL', '2xl': 'XXL', xxxl: '3XL', '3xl': '3XL' };
+function normalizeTshirt(raw) {
+  const t = String(raw == null ? '' : raw).trim().replace(/\s+/g, ' ');
+  if (!t) return '';
+  const k = t.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return TSHIRT_ALIAS[k] || TSHIRT_SIZES.find(x => x.toLowerCase() === k) || t;   // an unknown value (e.g. "42") is kept as typed
+}
+function tshirtRank(v) { const t = normalizeTshirt(v); if (!t) return 1e6; const i = TSHIRT_SIZES.indexOf(t); return i === -1 ? 1e5 : i; }
+// Sorts by size order (XS, S, M...), not alphabetically; blanks always sink to the bottom.
+function tshirtCompare(a, b, d) {
+  const ra = tshirtRank(a.tshirt), rb = tshirtRank(b.tshirt);
+  if (ra === 1e6 && rb !== 1e6) return 1;
+  if (rb === 1e6 && ra !== 1e6) return -1;
+  return ra !== rb ? (ra - rb) * d : (a.fullName || '').localeCompare(b.fullName || '');
+}
+function tshirtOptionsHtml(cur) {
+  const c = normalizeTshirt(cur), sizes = TSHIRT_SIZES.slice();
+  if (c && !sizes.includes(c)) sizes.push(c);
+  return `<option value=""${c ? '' : ' selected'}>Not set</option>`
+    + sizes.map(x => `<option value="${escapeHtml(x)}"${x === c ? ' selected' : ''}>${escapeHtml(x)}</option>`).join('');
+}
 
 let participants = [];
 let log = [];
@@ -1594,7 +1630,7 @@ function setTarget(newTarget) {
 
 function matchesFilter(p, q) {
   if (!q) return true;
-  const hay = (p.fullName + ' ' + p.mobile + ' ' + p.followup + ' ' + p.category + ' ' + (p.team || '') + ' ' + (p.reference || '')).toLowerCase();
+  const hay = (p.fullName + ' ' + p.mobile + ' ' + p.followup + ' ' + p.category + ' ' + (p.team || '') + ' ' + (p.reference || '') + ' ' + (p.tshirt || '')).toLowerCase();
   return hay.includes(q);
 }
 
@@ -1611,6 +1647,7 @@ const listSort = { registered: { key: 'fullName', dir: 1 }, pending: { key: 'fol
 function sortRowsBy(rows, sort) {
   const k = sort.key, d = sort.dir;
   return rows.slice().sort((a, b) => {
+    if (k === 'tshirt') return tshirtCompare(a, b, d);
     const va = (a[k] || '').toString().trim(), vb = (b[k] || '').toString().trim();
     if (!va && vb) return 1;   // blanks sink to the bottom
     if (va && !vb) return -1;
@@ -1646,6 +1683,7 @@ function renderRegisteredList() {
   const rows = sortRowsBy(all.filter(p => matchesFilter(p, q)), listSort.registered);
   document.getElementById('registeredCount').textContent = q ? `${rows.length} of ${all.length}` : all.length;
   const wrap = document.getElementById('registeredTableWrap');
+  renderTshirtSummary();
   if (all.length === 0) {
     wrap.innerHTML = '<div class="empty-state">No one registered yet.</div>';
     return;
@@ -1654,11 +1692,36 @@ function renderRegisteredList() {
     wrap.innerHTML = '<div class="empty-state">No matches for that filter.</div>';
     return;
   }
-  wrap.innerHTML = `<table class="data"><thead><tr>${listTh('registered','fullName','Full name')}${listTh('registered','followup','Followup')}${listTh('registered','mobile','Mobile')}${listTh('registered','category','Category')}<th>Actions</th></tr></thead><tbody>
-    ${rows.map(p => `<tr><td data-label="Full name">${escapeHtml(p.fullName)}</td><td data-label="Followup">${escapeHtml(p.followup)}</td><td data-label="Mobile">${escapeHtml(p.mobile)}</td><td data-label="Category">${escapeHtml(p.category)}</td><td class="actions-cell" data-label="Actions"><button class="btn small edit-btn" data-id="${p.id}">Edit</button><button class="btn small danger cancel-btn" data-id="${p.id}">Cancel</button></td></tr>`).join('')}
+  wrap.innerHTML = `<table class="data"><thead><tr>${listTh('registered','fullName','Full name')}${listTh('registered','followup','Followup')}${listTh('registered','mobile','Mobile')}${listTh('registered','category','Category')}${listTh('registered','tshirt','T-shirt')}<th>Actions</th></tr></thead><tbody>
+    ${rows.map(p => `<tr><td data-label="Full name">${escapeHtml(p.fullName)}</td><td data-label="Followup">${escapeHtml(p.followup)}</td><td data-label="Mobile">${escapeHtml(p.mobile)}</td><td data-label="Category">${escapeHtml(p.category)}</td><td data-label="T-shirt">${isAdmin() ? `<select class="cell-input tshirt-sel" data-id="${p.id}" aria-label="T-shirt size for ${escapeHtml(p.fullName)}">${tshirtOptionsHtml(p.tshirt)}</select>` : (p.tshirt ? escapeHtml(p.tshirt) : '<span class="muted-dash">\u2014</span>')}</td><td class="actions-cell" data-label="Actions"><button class="btn small edit-btn" data-id="${p.id}">Edit</button><button class="btn small danger cancel-btn" data-id="${p.id}">Cancel</button></td></tr>`).join('')}
   </tbody></table>`;
   wireListSort('registered', wrap, renderRegisteredList);
   wireRowActionButtons(wrap);
+  wrap.querySelectorAll('select.tshirt-sel').forEach(el => el.addEventListener('change', () => assignTshirt(el.dataset.id, el.value, el)));
+}
+
+// Counts of each size among Registered players (handy when ordering the shirts).
+function renderTshirtSummary() {
+  const el = document.getElementById('tshirtSummary'); if (!el) return;
+  const reg = participants.filter(p => p.status === REGISTERED);
+  const counts = new Map(); let unset = 0;
+  reg.forEach(p => { const t = normalizeTshirt(p.tshirt); if (!t) unset++; else counts.set(t, (counts.get(t) || 0) + 1); });
+  const order = TSHIRT_SIZES.concat(Array.from(counts.keys()).filter(k => !TSHIRT_SIZES.includes(k)).sort());
+  const chips = order.filter(k => counts.get(k)).map(k => `<span class="ts-chip">${escapeHtml(k)}<b>${counts.get(k)}</b></span>`);
+  if (unset) chips.push(`<span class="ts-chip unset">Not set<b>${unset}</b></span>`);
+  el.innerHTML = reg.length ? `<span class="ts-label">T-shirt sizes</span>${chips.join('')}` : '';
+}
+
+function assignTshirt(id, val, el) {
+  const p = participants.find(x => x.id === id); if (!p) return;
+  const v = normalizeTshirt(val);
+  if (v === normalizeTshirt(p.tshirt)) return;
+  p.tshirt = v;
+  markParticipantDirty(p.id);
+  scheduleSave();
+  renderTshirtSummary();
+  renderRecords();
+  if (el) { el.classList.add('saved'); setTimeout(() => el.classList.remove('saved'), 900); }
 }
 
 function renderPendingList() {
@@ -2119,6 +2182,8 @@ function openEditModal(id) {
     <input id="editCategory" value="${escapeHtml(p.category)}" list="categoryDatalist">
     <label for="editTeam">Team</label>
     <input id="editTeam" value="${escapeHtml(p.team)}" list="teamDatalist" placeholder="Optional">
+    <label for="editTshirt">T-shirt size</label>
+    <select id="editTshirt">${tshirtOptionsHtml(p.tshirt)}</select>
     <label for="editReference">Reference name (who brought this player)</label>
     <input id="editReference" value="${escapeHtml(p.reference)}" list="referenceDatalist" placeholder="Optional">
     <label for="editStatus">Status</label>
@@ -2156,6 +2221,7 @@ function saveEdit(id) {
   const category = document.getElementById('editCategory').value.trim();
   const team = canonicalTeam(document.getElementById('editTeam').value);
   const reference = cleanTeam(document.getElementById('editReference').value);
+  const tshirt = normalizeTshirt(document.getElementById('editTshirt').value);
   const newStatus = document.getElementById('editStatus').value === REGISTERED ? REGISTERED : NOT_REGISTERED;
 
   if (!fullName) {
@@ -2196,6 +2262,7 @@ function saveEdit(id) {
   p.category = category;
   p.team = team;
   p.reference = reference;
+  p.tshirt = tshirt;
   p.status = newStatus;
   markParticipantDirty(p.id);
 
@@ -2679,10 +2746,10 @@ function parseDelimited(text) {
 
   // Without a header: fixed order Full Name, Followup, Mobile, Status, Category, Team.
   // With a header: match columns by name, so a re-ordered or extra-column sheet still imports correctly.
-  let idx = { fullName: 0, followup: 1, mobile: 2, status: 3, category: 4, team: 5, reference: 6 };
+  let idx = { fullName: 0, followup: 1, mobile: 2, status: 3, category: 4, team: 5, reference: 6, tshirt: 7 };
   if (looksLikeHeader) {
-    const aliases = { fullname: 'fullName', name: 'fullName', followup: 'followup', mobile: 'mobile', contact: 'mobile', status: 'status', category: 'category', team: 'team', teams: 'team', reference: 'reference', referencename: 'reference', referredby: 'reference', broughtby: 'reference', ref: 'reference' };
-    idx = { fullName: -1, followup: -1, mobile: -1, status: -1, category: -1, team: -1, reference: -1 };
+    const aliases = { fullname: 'fullName', name: 'fullName', followup: 'followup', mobile: 'mobile', contact: 'mobile', status: 'status', category: 'category', team: 'team', teams: 'team', reference: 'reference', referencename: 'reference', referredby: 'reference', broughtby: 'reference', ref: 'reference', tshirt: 'tshirt', tshirtsize: 'tshirt', shirtsize: 'tshirt', shirt: 'tshirt', size: 'tshirt', jerseysize: 'tshirt' };
+    idx = { fullName: -1, followup: -1, mobile: -1, status: -1, category: -1, team: -1, reference: -1, tshirt: -1 };
     rows[0].forEach((h, i) => {
       const f = aliases[String(h).toLowerCase().replace(/[^a-z]/g, '')];
       if (f && idx[f] === -1) idx[f] = i;
@@ -2702,7 +2769,7 @@ function parseDelimited(text) {
         if (seenTeam.has(k)) team = seenTeam.get(k); else seenTeam.set(k, team);
       }
       const category = cell('category').replace(/\s+/g, ' ');
-      return { fullName: cell('fullName').replace(/\s+/g, ' '), followup: cell('followup').replace(/\s+/g, ' '), mobile: cell('mobile'), status, category: isStatusLikeCategoryName(category) ? '' : category, team, reference: cell('reference').replace(/\s+/g, ' ') };
+      return { fullName: cell('fullName').replace(/\s+/g, ' '), followup: cell('followup').replace(/\s+/g, ' '), mobile: cell('mobile'), status, category: isStatusLikeCategoryName(category) ? '' : category, team, reference: cell('reference').replace(/\s+/g, ' '), tshirt: normalizeTshirt(cell('tshirt')) };
     })
     .filter(p => p.fullName);
   out.cols = looksLikeHeader ? Object.keys(idx).filter(k => idx[k] >= 0) : null;
@@ -2797,7 +2864,7 @@ function setupDataTab() {
       const byName = new Map(participants.map(p => [normName(p.fullName), p]));
       const byMobile = new Map(), dupMob = new Set();
       participants.forEach(p => { const m = normalizeMobile(p.mobile); if (!m) return; if (byMobile.has(m)) dupMob.add(m); else byMobile.set(m, p); });
-      const ops = [], notFound = [], tally = { team: 0, status: 0, followup: 0, mobile: 0, category: 0, reference: 0 };
+      const ops = [], notFound = [], tally = { team: 0, status: 0, followup: 0, mobile: 0, category: 0, reference: 0, tshirt: 0 };
       let unchanged = 0, needsCategory = 0;
       rows.forEach(r => {
         let p = byName.get(normName(r.fullName));
@@ -2808,6 +2875,7 @@ function setupDataTab() {
         if (cols.includes('mobile')) { const m = normalizeMobile(r.mobile); if (m && m !== normalizeMobile(p.mobile)) patch.mobile = m; }
         if (cols.includes('category') && r.category && r.category !== p.category) patch.category = r.category;
         if (cols.includes('reference') && r.reference && r.reference !== (p.reference || '')) patch.reference = r.reference;
+        if (cols.includes('tshirt') && r.tshirt && r.tshirt !== normalizeTshirt(p.tshirt)) patch.tshirt = r.tshirt;
         if (cols.includes('team')) { const t = cleanTeam(r.team), canon = t ? canonicalTeam(t) : ''; if (canon !== cleanTeam(p.team)) patch.team = canon; }
         if (cols.includes('status') && r.status !== p.status) {
           const cat = ((patch.category !== undefined ? patch.category : p.category) || '').trim();
@@ -2868,8 +2936,8 @@ function setupDataTab() {
   });
 
   document.getElementById('btnExportParticipants').addEventListener('click', () => {
-    const header = ['Full Name', 'Followup', 'Mobile', 'Status', 'Category', 'Team', 'Reference'];
-    const rows = participants.map(p => [p.fullName, p.followup, p.mobile, p.status, p.category, p.team || '', p.reference || '']);
+    const header = ['Full Name', 'Followup', 'Mobile', 'Status', 'Category', 'Team', 'Reference', 'T-shirt Size'];
+    const rows = participants.map(p => [p.fullName, p.followup, p.mobile, p.status, p.category, p.team || '', p.reference || '', p.tshirt || '']);
     downloadCsv(tSlug() + '_participants.csv', header, rows);
   });
 
@@ -2904,7 +2972,7 @@ function setupDataTab() {
 // updated, players who are not in the sheet are removed, and every view (Registered, Pending,
 // Followup, Category, Teams) follows because they all read the same participants list.
 // Columns that are in the sheet are mirrored exactly; columns that are not in the sheet are left alone.
-const SYNC_FIELD_LABEL = { fullName: 'name', followup: 'followup', mobile: 'mobile', status: 'status', category: 'category', team: 'team', reference: 'reference' };
+const SYNC_FIELD_LABEL = { fullName: 'name', followup: 'followup', mobile: 'mobile', status: 'status', category: 'category', team: 'team', reference: 'reference', tshirt: 'T-shirt' };
 let syncState = null;
 
 function syncSay(text, kind) {
@@ -2960,7 +3028,7 @@ function syncBuildPlan(rows, skippedBlankNames) {
     if (!p && mobNorm && !dupMobile.has(mobNorm)) { const c = byMobile.get(mobNorm); if (c && !used.has(c.id)) p = c; }
 
     if (!p) {
-      const np = { id: genId(), fullName: r.fullName, followup: r.followup, mobile: mob, status: r.status, category: r.category, team: r.team, reference: r.reference };
+      const np = { id: genId(), fullName: r.fullName, followup: r.followup, mobile: mob, status: r.status, category: r.category, team: r.team, reference: r.reference, tshirt: r.tshirt || '' };
       if (enforceCategoryStatusRule(np) === 'downgraded') downgraded.push(np.fullName);
       final.push(np);
       added.push(np.fullName);
@@ -2975,11 +3043,12 @@ function syncBuildPlan(rows, skippedBlankNames) {
     if (has('category')) next.category = r.category;
     if (has('team')) next.team = r.team;
     if (has('reference')) next.reference = r.reference;
+    if (has('tshirt')) next.tshirt = r.tshirt || '';
     if (has('status')) next.status = r.status;
     if (enforceCategoryStatusRule(next) === 'downgraded') downgraded.push(next.fullName);
 
-    const val = (o, k) => k === 'team' ? cleanTeam(o.team) : String(o[k] == null ? '' : o[k]);
-    const changes = ['fullName', 'followup', 'mobile', 'status', 'category', 'team', 'reference']
+    const val = (o, k) => k === 'team' ? cleanTeam(o.team) : k === 'tshirt' ? normalizeTshirt(o.tshirt) : String(o[k] == null ? '' : o[k]);
+    const changes = ['fullName', 'followup', 'mobile', 'status', 'category', 'team', 'reference', 'tshirt']
       .filter(k => val(p, k) !== val(next, k))
       .map(k => ({ k, from: val(p, k), to: val(next, k) }));
     final.push(next);
@@ -3006,8 +3075,8 @@ function syncPreview() {
   if (!rows.length) { closeModal(); syncSay(`Sheet "${sheet.name}" has no player rows (it needs a Full Name column filled in).`, 'err'); return; }
   const plan = syncBuildPlan(rows, sheet.dataRows - rows.length);
   const esc = escapeHtml;
-  const colNames = { fullName: 'Full Name', followup: 'Followup', mobile: 'Mobile', category: 'Category', status: 'Status', team: 'Team', reference: 'Reference' };
-  const allCols = ['fullName', 'followup', 'mobile', 'category', 'status', 'team', 'reference'];
+  const colNames = { fullName: 'Full Name', followup: 'Followup', mobile: 'Mobile', category: 'Category', status: 'Status', team: 'Team', reference: 'Reference', tshirt: 'T-shirt Size' };
+  const allCols = ['fullName', 'followup', 'mobile', 'category', 'status', 'team', 'reference', 'tshirt'];
   const readCols = allCols.filter(k => plan.cols.includes(k)).map(k => colNames[k]);
   const missingCols = allCols.filter(k => !plan.cols.includes(k)).map(k => colNames[k]);
   const changesTotal = plan.added.length + plan.updated.length + plan.removed.length;
@@ -3172,7 +3241,7 @@ function downloadXlsx(filename, sheetName, header, rows) {
 }
 
 function participantRows(list) {
-  return list.map(p => [p.fullName, p.followup, p.mobile, p.status, p.category, p.team || '', p.reference || '']);
+  return list.map(p => [p.fullName, p.followup, p.mobile, p.status, p.category, p.team || '', p.reference || '', p.tshirt || '']);
 }
 
 function groupReportRows(rows) {
@@ -3184,7 +3253,7 @@ function logRows() {
 }
 
 function setupExcelButtons() {
-  const PARTICIPANT_HEADER = ['Full Name', 'Followup', 'Mobile', 'Status', 'Category', 'Team', 'Reference'];
+  const PARTICIPANT_HEADER = ['Full Name', 'Followup', 'Mobile', 'Status', 'Category', 'Team', 'Reference', 'T-shirt Size'];
   const GROUP_HEADER = ['Name', 'Total', 'Registered', 'Pending', 'Registration %'];
   const LOG_HEADER = ['Timestamp', 'Full Name', 'Mobile', 'Followup', 'Category', 'Previous Status', 'New Status'];
 
@@ -3982,6 +4051,7 @@ function recordsSay(text, kind) {
 
 function recordsComparator(a, b) {
   const k = recordsSort.key, d = recordsSort.dir;
+  if (k === 'tshirt') return tshirtCompare(a, b, d);
   const va = (a[k] || '').toString().trim(), vb = (b[k] || '').toString().trim();
   if (!va && vb) return 1;   // blanks always sink to the bottom
   if (va && !vb) return -1;
@@ -4062,18 +4132,19 @@ function renderRecords() {
     const reg = p.status === REGISTERED;
     if (!ed) {
       return `<tr>${view(p, 'fullName', 'Full name')}${view(p, 'followup', 'Followup')}${view(p, 'mobile', 'Mobile')}`
-        + `<td data-label="Status"><span class="st-pill ${reg ? 'reg' : ''}">${reg ? 'Registered' : 'Not Registered'}</span></td>${view(p, 'category', 'Category')}<td data-label="Team">${cleanTeam(p.team) ? escapeHtml(p.team) : (reg ? '<span class="st-pill reserved">Reserved</span>' : '<span class="muted-dash">\u2014</span>')}</td>${view(p, 'reference', 'Reference')}</tr>`;
+        + `<td data-label="Status"><span class="st-pill ${reg ? 'reg' : ''}">${reg ? 'Registered' : 'Not Registered'}</span></td>${view(p, 'category', 'Category')}<td data-label="Team">${cleanTeam(p.team) ? escapeHtml(p.team) : (reg ? '<span class="st-pill reserved">Reserved</span>' : '<span class="muted-dash">\u2014</span>')}</td>${view(p, 'tshirt', 'T-shirt')}${view(p, 'reference', 'Reference')}</tr>`;
     }
     return `<tr data-row="${p.id}" class="${reg ? 'is-reg' : ''}">`
       + input(p, 'fullName', 'Full name') + input(p, 'followup', 'Followup', 'list="followupDatalist"') + input(p, 'mobile', 'Mobile', 'inputmode="tel"')
       + `<td data-label="Status"><select class="cell-input" data-id="${p.id}" data-field="status"><option value="${REGISTERED}" ${reg ? 'selected' : ''}>Registered</option><option value="${NOT_REGISTERED}" ${reg ? '' : 'selected'}>Not Registered</option></select></td>`
       + `<td data-label="Category"><select class="cell-input" data-id="${p.id}" data-field="category">${categoryOptionsHtml(p.category, reg)}</select></td>`
       + `<td data-label="Team"><select class="cell-input" data-id="${p.id}" data-field="team">${teamOptionsHtml(p.team, reg)}</select></td>`
+      + `<td data-label="T-shirt"><select class="cell-input" data-id="${p.id}" data-field="tshirt">${tshirtOptionsHtml(p.tshirt)}</select></td>`
       + input(p, 'reference', 'Reference', 'list="referenceDatalist" placeholder="Brought by"')
       + `<td class="actions-cell" data-label="Actions"><button class="btn small danger rec-del" data-id="${p.id}">Delete</button></td></tr>`;
   }).join('');
   const th = (k, label) => `<th class="sortable" data-sort="${k}" tabindex="0" aria-sort="${recordsSort.key === k ? (recordsSort.dir === 1 ? 'ascending' : 'descending') : 'none'}">${label}<span class="sort-arrow">${recordsSort.key === k ? (recordsSort.dir === 1 ? '\u25B2' : '\u25BC') : '\u2195'}</span></th>`;
-  wrap.innerHTML = `<table class="data records"><thead><tr>${th('fullName', 'Full name')}${th('followup', 'Followup')}${th('mobile', 'Mobile')}${th('status', 'Status')}${th('category', 'Category')}${th('team', 'Team')}${th('reference', 'Reference')}${ed ? '<th></th>' : ''}</tr></thead><tbody>${body}</tbody></table>`;
+  wrap.innerHTML = `<table class="data records"><thead><tr>${th('fullName', 'Full name')}${th('followup', 'Followup')}${th('mobile', 'Mobile')}${th('status', 'Status')}${th('category', 'Category')}${th('team', 'Team')}${th('tshirt', 'T-shirt')}${th('reference', 'Reference')}${ed ? '<th></th>' : ''}</tr></thead><tbody>${body}</tbody></table>`;
   wrap.querySelectorAll('th.sortable').forEach(h => {
     h.addEventListener('click', () => setRecordsSort(h.dataset.sort));
     h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setRecordsSort(h.dataset.sort); } });
@@ -4151,6 +4222,8 @@ function applyRecordEdit(el) {
     p.team = newT;
   } else if (f === 'reference') {
     p.reference = cleanTeam(val); el.value = p.reference;
+  } else if (f === 'tshirt') {
+    p.tshirt = normalizeTshirt(val); el.value = p.tshirt;
   }
 
   if (prev !== p.status) logStatusChange(p, prev);
