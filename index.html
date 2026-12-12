@@ -912,6 +912,10 @@
   @media (min-width:1100px) { #teamsWrap { grid-template-columns:repeat(3, minmax(0,1fr)); } }
   @media (min-width:1360px) { #teamsWrap { grid-template-columns:repeat(4, minmax(0,1fr)); } }
   @media (max-width:1023px) { .nav-toggle { display:none !important; } }
+
+  /* Teams page breakout must leave room for the sidebar rail (it was sized from the full window width) */
+  @media (min-width:1024px) { #panel-teams { --tw:min(1560px, calc(100vw - 72px - 48px)); } }
+  html, body { max-width:100%; }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
