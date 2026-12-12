@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026121203">
+<meta name="app-build" content="2026121204">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Anand APL 2026 - Tournament Registration</title>
 <meta name="theme-color" content="#1A2257">
@@ -4466,11 +4466,15 @@ function startClaimsListener() {
   }, err => console.warn('Claims listener error (check your Firestore rules)', err));
 }
 function scheduleClaimsSync(ms) { clearTimeout(claimsTimer); claimsTimer = setTimeout(() => syncClaims(), ms || 600); }
+// An Existing player's sign-up carries only their name and player id (no number, so nobody's number is ever published):
+// their record in this tournament supplies the mobile, followup and category.
+function signupPlayer(s) { return s && s.playerId ? (participants.find(x => x.id === s.playerId) || null) : null; }
+const signupMobile = s => normalizeMobile(s.mobile) || normalizeMobile((signupPlayer(s) || {}).mobile);
 function wantedClaims() {
   const want = new Map();
   participants.forEach(p => { const m = normalizeMobile(p.mobile); if (m && p.status === REGISTERED) want.set(m, 'registered'); });
   signups.forEach(x => {
-    const m = normalizeMobile(x.mobile);
+    const m = signupMobile(x);
     if (m && !handledSignups.has(x.docId) && !participants.some(p => p.id === 'qr_' + x.docId) && !want.has(m)) want.set(m, 'signup');
   });
   return want;
@@ -4511,12 +4515,13 @@ async function refreshNumberList() {
 }
 
 function signupMatch(s) {
-  const nm = normName(s.fullName), mob = normalizeMobile(s.mobile);
-  const byName = participants.find(p => normName(p.fullName) === nm) || null;
+  const nm = normName(s.fullName);
+  const byName = signupPlayer(s) || participants.find(p => normName(p.fullName) === nm) || null;
+  const mob = normalizeMobile(s.mobile) || normalizeMobile((byName || {}).mobile);
   const sameNumber = mob ? (participants.find(p => p !== byName && normalizeMobile(p.mobile) === mob) || null) : null;
   // another sign-up with the same number that arrived first (the first one wins)
   const earlier = o => (o.createdAt || 0) < (s.createdAt || 0) || ((o.createdAt || 0) === (s.createdAt || 0) && String(o.docId) < String(s.docId));
-  const queueDup = mob ? (pendingSignups().find(o => o.docId !== s.docId && normalizeMobile(o.mobile) === mob && earlier(o)) || null) : null;
+  const queueDup = mob ? (pendingSignups().find(o => o.docId !== s.docId && signupMobile(o) === mob && earlier(o)) || null) : null;
   return { byName, sameNumber, queueDup };
 }
 const signupFollowup = (s, m) => String(s.followup || (m.byName && m.byName.followup) || '').trim();
@@ -4525,7 +4530,7 @@ const signupCategory = (s, m) => String(s.category || (m.byName && m.byName.cate
 function autoOk(s) {
   const m = signupMatch(s);
   if (m.sameNumber || m.queueDup || (m.byName && m.byName.status === REGISTERED)) return false;
-  return !!(String(s.fullName || '').trim() && normalizeMobile(s.mobile) && signupFollowup(s, m) && signupCategory(s, m));
+  return !!(String(s.fullName || '').trim() && signupMobile(s) && signupFollowup(s, m) && signupCategory(s, m));
 }
 function pendingSignups() { return signups.filter(s => !handledSignups.has(s.docId) && !participants.some(p => p.id === 'qr_' + s.docId)); }
 
@@ -4553,9 +4558,9 @@ function approveSignup(docId, auto) {
   const s = signups.find(x => x.docId === docId);
   if (!s || handledSignups.has(docId)) return;
   const row = document.querySelector(`#signupsWrap tr[data-sid="${docId}"]`);
-  const val = f => { const el = row && row.querySelector(`[data-sf="${f}"]`); return (el ? el.value : (s[f] || '')).toString().trim(); };
+  const val = f => { const el = row && row.querySelector(`[data-sf="${f}"]`); return (el ? el.value : (s[f] || (f === 'mobile' ? (signupPlayer(s) || {}).mobile : '') || '')).toString().trim(); };
   const fullName = val('fullName'), mobile = normalizeMobile(val('mobile'));
-  const m = signupMatch({ docId, fullName, mobile, createdAt: s.createdAt });
+  const m = signupMatch({ docId, fullName, mobile, createdAt: s.createdAt, playerId: s.playerId });
   if (m.sameNumber) { if (!auto) alert(`This mobile number is already used by ${m.sameNumber.fullName}.\n\nA mobile number can only be used once. If this is the same person, change the name in this row to match their record, then press Register. Otherwise dismiss the sign-up.`); return; }
   if (m.queueDup) { if (!auto) alert(`Another sign-up with this mobile number (${m.queueDup.fullName}) arrived first.\n\nA mobile number can only be used once. Dismiss one of them.`); return; }
   // An existing player's followup / category fill in automatically when you leave them blank.
@@ -4610,7 +4615,9 @@ function maybePublishSignupConfig() {
   const categories = uniq([...(categoryMaster || []), ...participants.map(p => p.category)]);
   const followups = uniq(participants.map(p => p.followup));
   const teams = teamNames();
-  const names = uniq(participants.map(p => p.fullName)).slice(0, 3000);   // names only (no numbers): the form suggests them to existing players
+  // For the form's "Existing" flow: name, record id and whether already registered. Never a mobile number or any other detail.
+  const names = participants.filter(p => (p.fullName || '').trim()).map(p => ({ n: p.fullName.trim(), i: p.id, r: p.status === REGISTERED ? 1 : 0 }))
+    .sort((a, b) => a.n.localeCompare(b.n)).slice(0, 3000);
   const sig = JSON.stringify([categories, followups, teams, tName(), names]);
   if (sig === lastCfgSig) return;
   lastCfgSig = sig;
@@ -4638,7 +4645,7 @@ function renderQr() {
   const rows = pend.map(s => {
     const m = signupMatch(s);
     const d = signupDrafts[s.docId] || {};
-    const def = { fullName: s.fullName || '', reference: s.reference || '', team: s.team || '', mobile: s.mobile || '', followup: signupFollowup(s, m), category: signupCategory(s, m) };
+    const def = { fullName: s.fullName || '', reference: s.reference || '', team: s.team || '', mobile: s.mobile || (m.byName && m.byName.mobile) || '', followup: signupFollowup(s, m), category: signupCategory(s, m) };
     const inp = (f, attrs, ph) => `<input class="cell-input" data-sf="${f}" value="${escapeHtml(d[f] !== undefined ? d[f] : def[f])}" placeholder="${ph || ''}" ${attrs || ''}>`;
     let info, canAdd = true;
     if (m.byName && m.byName.status === REGISTERED) { info = '<span class="st-pill reg">Already registered</span>'; canAdd = false; }
@@ -6087,7 +6094,7 @@ function setupStatsTab() {
 
 // ---------------- Which version is this? ----------------
 // The page shows its own version at the bottom, and quietly checks the website for a newer one (cached copies are common on phones).
-const APP_BUILD = 2026121203;   // YYYYMMDD + two digits
+const APP_BUILD = 2026121204;   // YYYYMMDD + two digits
 const buildLabel = b => { const t = String(b); return t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6, 8) + ' #' + parseInt(t.slice(8), 10); };
 async function checkForNewVersion() {
   if (location.protocol === 'file:') return;
