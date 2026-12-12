@@ -147,6 +147,30 @@
   .spin { width:18px; height:18px; margin-right:10px; border:2.5px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
 
+  /* ---------- New / Existing cards ---------- */
+  .typepick { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .typeopt {
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:104px; padding:14px 10px;
+    font:inherit; text-align:center; color:var(--text); background:var(--input-bg); border:1.5px solid var(--border); border-radius:18px;
+    cursor:pointer; transition:border-color .15s, box-shadow .15s, background-color .15s;
+  }
+  .typeopt svg { width:22px; height:22px; margin-bottom:4px; color:var(--blue-b); }
+  .typeopt b { font-family:var(--display); font-size:19px; font-weight:700; }
+  .typeopt small { font-size:12.5px; font-weight:600; line-height:1.3; color:var(--muted); }
+  .typeopt:focus-visible { outline:none; border-color:var(--blue-b); box-shadow:var(--ring); }
+  .typeopt[aria-checked="true"] { border-color:var(--blue-b); background:var(--card); box-shadow:var(--ring); }
+
+  /* ---------- name suggestions (existing players) ---------- */
+  .ac { position:relative; }
+  .suggest {
+    position:absolute; z-index:5; left:0; right:0; top:calc(100% + 6px); margin:0; padding:6px; max-height:280px; overflow:auto; list-style:none;
+    background:var(--card); border:1.5px solid var(--border-strong); border-radius:14px; box-shadow:var(--shadow-md);
+  }
+  .suggest li { padding:11px 12px; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; }
+  .suggest li mark { background:none; color:var(--blue-b); font-weight:800; }
+  .suggest li:hover, .suggest li[aria-selected="true"] { background:var(--card-2); }
+  .hint { margin-top:6px; font-size:12.5px; color:var(--muted); }
+
   /* ---------- success ---------- */
   .done { text-align:center; }
   .tick {
@@ -193,32 +217,46 @@
     <h2>Your details</h2>
     <div class="banner" id="banner" role="alert"></div>
 
+    <div class="field" id="f-type">
+      <label id="typeLabel">Category <span class="req">*</span></label>
+      <div class="typepick" role="radiogroup" aria-labelledby="typeLabel">
+        <button type="button" class="typeopt" role="radio" aria-checked="true" data-type="New" id="optNew">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4M22 5h-4M4 17v2M5 18H3"/></svg>
+          <b>New</b><small>I&rsquo;m a new player</small>
+        </button>
+        <button type="button" class="typeopt" role="radio" aria-checked="false" data-type="Existing" id="optExisting">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+          <b>Existing</b><small>I&rsquo;m an existing player</small>
+        </button>
+      </div>
+    </div>
+
     <div class="field" id="f-name">
       <label for="fullName">Full name <span class="req">*</span></label>
-      <input class="control" id="fullName" name="fullName" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="First, middle and last name" aria-describedby="e-name">
+      <div class="ac">
+        <input class="control" id="fullName" name="fullName" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="First, middle and last name" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="nameList" aria-describedby="e-name">
+        <ul class="suggest" id="nameList" role="listbox" hidden></ul>
+      </div>
+      <div class="hint" id="nameHint" hidden>Start typing and pick your name from the list.</div>
       <div class="err" id="e-name"></div>
+    </div>
+
+    <div class="field" id="f-reference">
+      <label for="reference">Reference name <span class="req">*</span></label>
+      <input class="control" id="reference" name="reference" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Who brought you?" aria-describedby="e-reference">
+      <div class="err" id="e-reference"></div>
+    </div>
+
+    <div class="field" id="f-team">
+      <label for="team">Team name <span class="req">*</span></label>
+      <div id="teamWrap"></div>
+      <div class="err" id="e-team"></div>
     </div>
 
     <div class="field" id="f-mobile">
       <label for="mobile">Contact (mobile) <span class="req">*</span></label>
-      <input class="control" id="mobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" enterkeyhint="next" maxlength="16" placeholder="10-digit number" aria-describedby="e-mobile">
+      <input class="control" id="mobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" enterkeyhint="done" maxlength="16" placeholder="10-digit number" aria-describedby="e-mobile">
       <div class="err" id="e-mobile"></div>
-    </div>
-
-    <div class="field" id="f-type">
-      <label for="playerType">Are you a new or existing player? <span class="req">*</span></label>
-      <select class="control is-empty" id="playerType" name="playerType" aria-describedby="e-type">
-        <option value="">Select&hellip;</option>
-        <option value="Existing">Existing player (played before)</option>
-        <option value="New">New player</option>
-      </select>
-      <div class="err" id="e-type"></div>
-    </div>
-
-    <div class="field" id="f-reference" hidden>
-      <label for="reference">Reference name (who brought you?) <span class="req">*</span></label>
-      <input class="control" id="reference" name="reference" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Name of the person who referred you" aria-describedby="e-reference">
-      <div class="err" id="e-reference"></div>
     </div>
 
     <div class="hp" aria-hidden="true"><label>Website <input type="text" id="hp" tabindex="-1" autocomplete="off"></label></div>
@@ -254,7 +292,7 @@
   var STATE_COLLECTION = 'anand_apl_2026', SIGNUPS_COLLECTION = 'anand_apl_2026_signups', CLAIMS_COLLECTION = 'anand_apl_2026_claims';
 
   // Which tournament is this QR for? The link ends in ?t=<id>. With no ?t= it is the original tournament, so QR codes
-  // that were already printed keep working. Each tournament has its own sign-up queue, taken-numbers list and settings.
+  // that were already printed keep working. Each tournament has its own sign-up queue, taken numbers, teams and player names.
   var tid = 'main', badLink = false;
   try {
     var q = new URLSearchParams(location.search).get('t');
@@ -277,17 +315,43 @@
     try { localStorage.setItem('anandAplTheme', next); } catch (e) {}
   });
 
-  /* ---------- tournament name (published by the admin app) ---------- */
-  var cfg = { tournamentName: '' };
+  /* ---------- tournament name, teams and player names (published by the admin app) ---------- */
+  var cfg = { tournamentName: '', teams: [], names: [] };
+  function cleanList(arr) {
+    var seen = {}, out = [];
+    (Array.isArray(arr) ? arr : []).forEach(function (v) {
+      v = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+      if (!v || /^(not registered|registered|reserved|unsold)$/i.test(v) || seen[v.toLowerCase()]) return;
+      seen[v.toLowerCase()] = 1; out.push(v);
+    });
+    return out.sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }); });
+  }
   function applyCfg(c) {
-    cfg = { tournamentName: String((c && c.tournamentName) || '').trim() };
+    cfg = { tournamentName: String((c && c.tournamentName) || '').trim(), teams: cleanList(c && c.teams), names: cleanList(c && c.names) };
     var name = cfg.tournamentName || DEFAULT_NAME;
     $('tName').textContent = name;
     document.title = name + ' \u00b7 Player registration';
+    mountTeam(); syncNameHint();
+  }
+  function setEmpty(el) { if (el.tagName === 'SELECT') el.classList.toggle('is-empty', !el.value); }
+  function mountTeam() {
+    var holder = $('teamWrap'), prev = $('team') ? $('team').value : '', el;
+    holder.innerHTML = '';
+    if (cfg.teams.length) {
+      el = document.createElement('select');
+      el.appendChild(new Option('Select your team\u2026', ''));
+      cfg.teams.forEach(function (v) { el.appendChild(new Option(v, v)); });
+      if (prev && cfg.teams.indexOf(prev) > -1) el.value = prev;
+    } else {                                   // no teams published yet: let people type it
+      el = document.createElement('input'); el.type = 'text'; el.autocomplete = 'off'; el.placeholder = 'Your team name'; el.value = prev;
+    }
+    el.className = 'control'; el.id = 'team'; el.name = 'team'; el.setAttribute('aria-describedby', 'e-team');
+    el.addEventListener('input', function () { clearErr('team'); setEmpty(el); });
+    el.addEventListener('change', function () { clearErr('team'); setEmpty(el); });
+    holder.appendChild(el); setEmpty(el);
   }
   var cached = null;
   try { cached = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); } catch (e) {}
-  applyCfg(cached);
   (function loadCfg() {
     if (!db) return;
     var timer = new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, 8000); });
@@ -298,19 +362,81 @@
     }).catch(function (e) { console.warn('Could not load form settings', e); applyCfg(cached); });
   })();
 
-  /* ---------- new / existing ---------- */
-  var typeEl = $('playerType');
-  function syncType() {
-    $('f-reference').hidden = typeEl.value !== 'New';     // only new players are asked who referred them
-    typeEl.classList.toggle('is-empty', !typeEl.value);
+  /* ---------- New / Existing ---------- */
+  var type = 'New';
+  function setType(t) {
+    type = t;
+    [].forEach.call(document.querySelectorAll('.typeopt'), function (b) { b.setAttribute('aria-checked', b.getAttribute('data-type') === t ? 'true' : 'false'); });
+    var isNew = t === 'New';
+    $('f-reference').hidden = !isNew; $('f-team').hidden = !isNew;       // new players: who brought them + their team; existing players: name and number only
+    $('fullName').placeholder = isNew ? 'First, middle and last name' : 'Start typing your name';
+    ['name', 'reference', 'team', 'mobile'].forEach(clearErr);
+    closeList(); syncNameHint();
   }
-  typeEl.addEventListener('change', function () { clearErr('type'); syncType(); });
-  syncType();
+  function syncNameHint() { $('nameHint').hidden = !(type === 'Existing' && cfg.names.length); }
+  [].forEach.call(document.querySelectorAll('.typeopt'), function (b) {
+    b.addEventListener('click', function () { setType(b.getAttribute('data-type')); if (type === 'Existing') $('fullName').focus(); });
+  });
+
+  /* ---------- name suggestions (existing players only) ---------- */
+  var listEl = $('nameList'), nameEl = $('fullName'), shown = [], active = -1, hideTimer = null;
+  function norm(v) { return String(v || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function esc(sv) { return String(sv).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function closeList() { listEl.hidden = true; listEl.innerHTML = ''; shown = []; active = -1; nameEl.setAttribute('aria-expanded', 'false'); }
+  function highlight(name, toks) {
+    var low = name.toLowerCase(), marks = [];
+    toks.forEach(function (t) { var i = low.indexOf(t); if (i > -1) marks.push([i, i + t.length]); });
+    marks.sort(function (a, b) { return a[0] - b[0]; });
+    var res = '', pos = 0;
+    marks.forEach(function (m) { if (m[0] < pos) return; res += esc(name.slice(pos, m[0])) + '<mark>' + esc(name.slice(m[0], m[1])) + '</mark>'; pos = m[1]; });
+    return res + esc(name.slice(pos));
+  }
+  function suggest() {
+    if (type !== 'Existing' || !cfg.names.length) { closeList(); return; }
+    var typed = norm(nameEl.value);
+    if (!typed) { closeList(); return; }
+    var toks = typed.split(' ');
+    var hits = [];
+    cfg.names.forEach(function (n) {
+      var ln = norm(n);
+      if (!toks.every(function (t) { return ln.indexOf(t) > -1; })) return;
+      if (ln === typed) return;                                   // already typed in full
+      var words = ln.split(' '), rank = ln.indexOf(toks[0]) === 0 ? 0 : (words.some(function (w) { return w.indexOf(toks[0]) === 0; }) ? 1 : 2);
+      hits.push({ n: n, r: rank });
+    });
+    hits.sort(function (a, b) { return a.r - b.r || a.n.localeCompare(b.n); });
+    shown = hits.slice(0, 6).map(function (h) { return h.n; });
+    if (!shown.length) { closeList(); return; }
+    listEl.innerHTML = shown.map(function (n, i) { return '<li role="option" id="opt' + i + '" data-i="' + i + '" aria-selected="false">' + highlight(n, toks) + '</li>'; }).join('');
+    listEl.hidden = false; active = -1; nameEl.setAttribute('aria-expanded', 'true');
+  }
+  function pick(i) {
+    if (i < 0 || i >= shown.length) return;
+    nameEl.value = shown[i]; closeList(); clearErr('name'); $('mobile').focus();
+  }
+  function move(delta) {
+    if (!shown.length) return;
+    active = (active + delta + shown.length) % shown.length;
+    [].forEach.call(listEl.children, function (li, i) { li.setAttribute('aria-selected', i === active ? 'true' : 'false'); });
+    nameEl.setAttribute('aria-activedescendant', 'opt' + active);
+  }
+  nameEl.addEventListener('input', function () { clearErr('name'); suggest(); });
+  nameEl.addEventListener('focus', function () { clearTimeout(hideTimer); suggest(); });
+  nameEl.addEventListener('blur', function () { hideTimer = setTimeout(closeList, 150); });
+  nameEl.addEventListener('keydown', function (e) {
+    if (listEl.hidden) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+    else if (e.key === 'Enter' && active > -1) { e.preventDefault(); pick(active); }
+    else if (e.key === 'Escape') { closeList(); }
+  });
+  listEl.addEventListener('mousedown', function (e) { e.preventDefault(); });          // keep the name box focused while tapping a suggestion
+  listEl.addEventListener('click', function (e) { var li = e.target.closest('li'); if (li) pick(parseInt(li.getAttribute('data-i'), 10)); });
 
   /* ---------- validation ---------- */
   function setErr(id, msg) { var f = $('f-' + id); f.classList.add('invalid'); $('e-' + id).textContent = msg; }
   function clearErr(id) { var f = $('f-' + id); if (f) f.classList.remove('invalid'); $('banner').classList.remove('show'); }
-  [['fullName', 'name'], ['mobile', 'mobile'], ['reference', 'reference']].forEach(function (p) { $(p[0]).addEventListener('input', function () { clearErr(p[1]); }); });
+  [['mobile', 'mobile'], ['reference', 'reference']].forEach(function (p) { $(p[0]).addEventListener('input', function () { clearErr(p[1]); }); });
 
   function tidyName(v) {
     v = v.replace(/\s+/g, ' ').trim();
@@ -326,22 +452,26 @@
     return d;
   }
   function validate() {
-    var bad = [], name = tidyName($('fullName').value), mobile = cleanMobile($('mobile').value), type = typeEl.value, ref = tidyName($('reference').value);
-    ['name', 'mobile', 'type', 'reference'].forEach(clearErr);
+    var bad = [], name = tidyName(nameEl.value), mobile = cleanMobile($('mobile').value);
+    var ref = tidyName($('reference').value), team = $('team').value.replace(/\s+/g, ' ').trim();
+    ['name', 'reference', 'team', 'mobile'].forEach(clearErr);
     if (!name) bad.push(['name', 'Please enter your full name.', 'fullName']);
     else if (name.split(' ').length < 2) bad.push(['name', 'Please enter your first, middle and last name.', 'fullName']);
     else if (!/^\p{L}[\p{L}\p{M}.'\u2019\- ]*$/u.test(name)) bad.push(['name', 'Names can only have letters and spaces.', 'fullName']);
     else if (name.length > 80) bad.push(['name', 'That name is too long.', 'fullName']);
+    if (type === 'New') {
+      if (ref.length < 2) bad.push(['reference', 'Please enter who brought you.', 'reference']);
+      else if (ref.length > 80) bad.push(['reference', 'That name is too long.', 'reference']);
+      if (!team) bad.push(['team', 'Please choose your team.', 'team']);
+      else if (team.length > 60) bad.push(['team', 'That team name is too long.', 'team']);
+    }
     if (!mobile) bad.push(['mobile', 'Please enter your mobile number.', 'mobile']);
     else if (!/^[6-9]\d{9}$/.test(mobile)) bad.push(['mobile', 'Enter a valid 10-digit mobile number.', 'mobile']);
-    if (type !== 'New' && type !== 'Existing') bad.push(['type', 'Please choose new or existing player.', 'playerType']);
-    if (type === 'New') {
-      if (ref.length < 2) bad.push(['reference', 'Please enter the name of the person who referred you.', 'reference']);
-      else if (ref.length > 80) bad.push(['reference', 'That name is too long.', 'reference']);
-    }
     bad.forEach(function (b) { setErr(b[0], b[1]); });
     if (bad.length) { $(bad[0][2]).focus(); return null; }
-    return { fullName: name, mobile: mobile, playerType: type, reference: type === 'New' ? ref : '' };
+    var d = { fullName: name, mobile: mobile, playerType: type };
+    if (type === 'New') { d.reference = ref; d.team = team; }
+    return d;
   }
 
   /* ---------- submit ---------- */
@@ -354,9 +484,12 @@
     $('doneTitle').textContent = mode === 'registered' ? 'Already registered' : 'Thank you, ' + first + '!';
     $('doneLead').textContent = mode === 'registered' ? 'This mobile number is already registered. You do not need to register again.'
       : mode === 'again' ? 'This registration was already submitted from this phone.' : 'Your registration has been received.';
-    var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
     var rows = [['Name', d.fullName], ['Mobile', d.mobile]];
-    if (mode !== 'registered') { rows.push(['Player', d.playerType === 'New' ? 'New player' : 'Existing player']); if (d.reference) rows.push(['Reference', d.reference]); }
+    if (mode !== 'registered') {
+      rows.push(['Category', d.playerType === 'New' ? 'New player' : 'Existing player']);
+      if (d.reference) rows.push(['Reference', d.reference]);
+      if (d.team) rows.push(['Team', d.team]);
+    }
     $('summary').innerHTML = rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     $('doneTitle').focus({ preventScroll: true });
@@ -376,7 +509,7 @@
     var btn = $('submitBtn'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Registering\u2026';
     var timer = new Promise(function (_, rej) { setTimeout(function () { rej({ code: 'timeout' }); }, 20000); });
     var doc = { fullName: d.fullName, mobile: d.mobile, playerType: d.playerType, createdAt: Date.now() };
-    if (d.playerType === 'New') doc.reference = d.reference;
+    if (d.playerType === 'New') { doc.reference = d.reference; doc.team = d.team; }
     // 1) is this number already taken in THIS tournament?  2) if not, send the sign-up and mark the number as taken, together.
     var work = claimsCol().doc(d.mobile).get().catch(function () { return null; }).then(function (snap) {
       if (snap && snap.exists) { showDone(d, 'registered'); return; }
@@ -400,12 +533,15 @@
 
   $('againBtn').addEventListener('click', function () {
     ['fullName', 'mobile', 'reference'].forEach(function (id) { $(id).value = ''; });
-    typeEl.value = ''; syncType();
-    ['name', 'mobile', 'type', 'reference'].forEach(clearErr);
+    $('team').value = ''; setEmpty($('team'));
+    setType('New');
     $('done').hidden = true; $('regForm').hidden = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
     $('fullName').focus({ preventScroll: true });
   });
+
+  applyCfg(cached);
+  setType('New');
 })();
 </script>
 </body>
