@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026121201">
+<meta name="app-build" content="2026121202">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Anand APL 2026 - Tournament Registration</title>
 <meta name="theme-color" content="#1A2257">
@@ -1242,13 +1242,16 @@ const FIRESTORE_DOC = 'state';
 const TOURNAMENT_REGISTRY_DOC = 'tournaments';
 const DEFAULT_TOURNAMENTS = [{ id: 'main', name: 'Anand Premier League' }, { id: 'apl10', name: 'APL 10' }];
 let tournaments = DEFAULT_TOURNAMENTS.map(t => ({ ...t }));
-let liveTournamentId = 'main';          // the tournament the public QR sign-up form registers people into
 let storedTournamentId = '';
 try { storedTournamentId = localStorage.getItem('anandAplTournament') || ''; } catch (e) {}
 let currentTournamentId = storedTournamentId || 'main';   // the tournament open on this device
 const stateDocIdFor = id => id === 'main' ? FIRESTORE_DOC : FIRESTORE_DOC + '_' + id;
 const currentStateDocId = () => stateDocIdFor(currentTournamentId);
-const isLiveTournament = () => currentTournamentId === liveTournamentId;
+// QR sign-ups, the "already registered" numbers and the public form's dropdown settings are kept PER tournament.
+// The first tournament keeps the original top-level collections (so QR codes already printed keep working); every other
+// tournament uses sub-collections of its own document, and its QR link carries ?t=<tournament id>.
+const signupsRef = () => currentTournamentId === 'main' ? db.collection(SIGNUPS_COLLECTION) : db.collection(FIRESTORE_COLLECTION).doc(currentStateDocId()).collection('signups');
+const claimsRef = () => currentTournamentId === 'main' ? db.collection(CLAIMS_COLLECTION) : db.collection(FIRESTORE_COLLECTION).doc(currentStateDocId()).collection('claims');
 const tournamentSuffix = () => currentTournamentId === 'main' ? '' : '_' + currentTournamentId;
 const targetKey = () => 'anandAplTarget' + tournamentSuffix();
 // A brand-new tournament starts empty; only the original one ever falls back to the demo sample players.
@@ -1262,13 +1265,12 @@ async function loadTournamentRegistry() {
     if (d && Array.isArray(d.list) && d.list.length) {
       tournaments = d.list.filter(t => t && t.id && t.name).map(t => ({ id: String(t.id), name: String(t.name), createdAt: t.createdAt || 0 }));
       if (!tournaments.length) tournaments = DEFAULT_TOURNAMENTS.map(t => ({ ...t }));
-      liveTournamentId = tournaments.some(t => t.id === d.liveId) ? d.liveId : tournaments[0].id;
     } else if (isAdmin()) {
-      await ref.set({ list: DEFAULT_TOURNAMENTS.map(t => ({ ...t, createdAt: Date.now() })), liveId: 'main', updatedAt: Date.now() });
+      await ref.set({ list: DEFAULT_TOURNAMENTS.map(t => ({ ...t, createdAt: Date.now() })), updatedAt: Date.now() });
     }
   } catch (e) { console.warn('Could not read the tournament list; using the default list', e); }
-  // this device's last choice, else the tournament the QR form is collecting for
-  currentTournamentId = tournaments.some(t => t.id === storedTournamentId) ? storedTournamentId : (tournaments.some(t => t.id === liveTournamentId) ? liveTournamentId : tournaments[0].id);
+  // this device's last choice, else the first tournament in the list
+  currentTournamentId = tournaments.some(t => t.id === storedTournamentId) ? storedTournamentId : tournaments[0].id;
   const cur = tournaments.find(t => t.id === currentTournamentId);
   if (cur && !tournamentNameDirty) tournamentName = cur.name;
 }
@@ -1279,13 +1281,12 @@ async function updateTournamentRegistry(mutate) {
   const reg = await db.runTransaction(async tx => {
     const snap = await tx.get(ref);
     const d = snap.exists ? (snap.data() || {}) : {};
-    const next = { list: (Array.isArray(d.list) && d.list.length ? d.list : DEFAULT_TOURNAMENTS).map(t => ({ ...t })), liveId: d.liveId || 'main' };
+    const next = { list: (Array.isArray(d.list) && d.list.length ? d.list : DEFAULT_TOURNAMENTS).map(t => ({ ...t })) };
     mutate(next);
-    tx.set(ref, { list: next.list, liveId: next.liveId, updatedAt: Date.now() });
+    tx.set(ref, { list: next.list, updatedAt: Date.now() });
     return next;
   });
   tournaments = reg.list.map(t => ({ id: String(t.id), name: String(t.name), createdAt: t.createdAt || 0 }));
-  liveTournamentId = reg.liveId;
 }
 
 const hasUnsavedChanges = () => !!(dirtyParticipantIds.size || deletedParticipantIds.size || participantsFullReplace || pendingLogOps.length
@@ -1314,7 +1315,6 @@ function openTournamentsModal() {
   const admin = isAdmin();
   const items = tournaments.map(t => `<button type="button" class="tour-item${t.id === currentTournamentId ? ' current' : ''}" data-id="${escapeHtml(t.id)}">
       <span class="tour-name">${escapeHtml(t.name)}</span>
-      ${t.id === liveTournamentId ? '<span class="tour-tag live" title="The public QR sign-up form registers people into this tournament">QR sign-ups</span>' : ''}
       ${t.id === currentTournamentId ? '<span class="tour-tag open">Open now</span>' : ''}</button>`).join('');
   openModal(`
     <h3>Tournaments</h3>
@@ -1322,14 +1322,12 @@ function openTournamentsModal() {
     <div class="tour-list">${items}</div>
     ${admin ? `<div class="btn-row" style="margin-top:16px;">
       <button class="btn primary" id="tourNew">+ New tournament</button>
-      ${isLiveTournament() ? '' : '<button class="btn" id="tourLive" title="Point the public QR sign-up form at the tournament that is open now">Use QR sign-ups for this one</button>'}
       <button class="btn" id="tourClose" style="margin-left:auto;">Close</button></div>`
       : '<div class="btn-row" style="margin-top:16px;"><button class="btn" id="tourClose" style="margin-left:auto;">Close</button></div>'}
   `);
   document.querySelectorAll('#modalBox .tour-item').forEach(b => b.addEventListener('click', () => switchTournament(b.dataset.id)));
   document.getElementById('tourClose').addEventListener('click', closeModal);
   const nb = document.getElementById('tourNew'); if (nb) nb.addEventListener('click', openNewTournamentModal);
-  const lb = document.getElementById('tourLive'); if (lb) lb.addEventListener('click', makeTournamentLive);
 }
 
 function openNewTournamentModal() {
@@ -1370,24 +1368,6 @@ function openNewTournamentModal() {
   document.getElementById('ntCancel').addEventListener('click', openTournamentsModal);
   input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
   input.focus();
-}
-
-// The public QR form can only register into ONE tournament at a time (the "live" one). This points it at the tournament that is open now.
-async function makeTournamentLive() {
-  if (!isAdmin() || !db || !firebaseReady || isLiveTournament()) return;
-  const liveName = (tournaments.find(t => t.id === liveTournamentId) || {}).name || 'the current one';
-  const waiting = signups.filter(s => !handledSignups.has(s.docId)).length;
-  if (!confirm(`Use QR sign-ups for "${tName()}"?\n\nThe public form will show this tournament's teams and categories, and its "already registered" check will use only this tournament's players (people registered in ${liveName} can sign up again).`
-    + (waiting ? `\n\n${waiting} sign-up(s) are still waiting in the queue; they will appear here. Deal with them in ${liveName} first if they belong there.` : ''))) return;
-  try {
-    await updateTournamentRegistry(reg => { reg.liveId = currentTournamentId; });
-    lastCfgSig = ''; cfgFailAt = 0;
-    closeModal(); renderQr();
-    syncClaims(true);     // free the old tournament's numbers and claim this one's
-  } catch (e) {
-    console.error('Could not switch the QR sign-ups', e);
-    alert('Could not change this. Check your connection and try again.');
-  }
 }
 
 const SAMPLE_PARTICIPANTS = [
@@ -4461,7 +4441,7 @@ const normName = x => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
 
 function startSignupsListener() {
   if (!db || signupsUnsub || !isAdmin()) return;
-  signupsUnsub = db.collection(SIGNUPS_COLLECTION).onSnapshot(snap => {
+  signupsUnsub = signupsRef().onSnapshot(snap => {
     signups = snap.docs.filter(d => d.id !== '_config').map(d => ({ docId: d.id, ...d.data() }))
       .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
     signupsError = ''; signupsLoaded = true;
@@ -4480,7 +4460,7 @@ const CLAIMS_COLLECTION = 'anand_apl_2026_claims';
 let claimsHave = new Map(), claimsUnsub = null, claimsLoaded = false, signupsLoaded = false, claimsTimer = null;
 function startClaimsListener() {
   if (!db || claimsUnsub || !isAdmin()) return;
-  claimsUnsub = db.collection(CLAIMS_COLLECTION).onSnapshot(snap => {
+  claimsUnsub = claimsRef().onSnapshot(snap => {
     claimsHave = new Map(snap.docs.map(d => [d.id, d.data()]));
     claimsLoaded = true; scheduleClaimsSync();
   }, err => console.warn('Claims listener error (check your Firestore rules)', err));
@@ -4498,13 +4478,13 @@ function wantedClaims() {
 let claimsBusy = false, claimsAgain = false;
 // Makes the list of taken numbers match reality: a number is taken only while a Registered player has it or a sign-up with it is waiting.
 // A number whose player was deleted / cancelled, or whose sign-up was dismissed, is freed at once so it can register again.
-async function syncClaims(force) {
-  if (!db || !firebaseReady || !isAdmin() || !isLiveTournament() || !claimsLoaded || !signupsLoaded) return null;
+async function syncClaims() {
+  if (!db || !firebaseReady || !isAdmin() || !claimsLoaded || !signupsLoaded) return null;
   if (claimsBusy) { claimsAgain = true; return null; }
   claimsBusy = true;
   try {
     const want = wantedClaims(), ops = [];
-    if (!force && claimsHave.size > 10 && want.size === 0) return null;           // looks like the data has not loaded; never wipe the list
+    if (claimsHave.size > 10 && want.size === 0) return null;           // looks like the data has not loaded; never wipe the list
     let added = 0, freed = 0;
     want.forEach((kind, m) => { const have = claimsHave.get(m); if (!have) { ops.push({ m, data: { at: Date.now(), kind } }); added++; } else if (have.kind !== kind) ops.push({ m, data: { at: have.at || Date.now(), kind } }); });
     for (const m of Array.from(claimsHave.keys())) {
@@ -4512,12 +4492,12 @@ async function syncClaims(force) {
       // Not backed by anything this screen knows about. Before freeing it, ask the database whether a sign-up for this number really
       // exists (one may have arrived a moment ago and not reached this screen yet). If we cannot tell, keep it.
       let waiting = true;
-      try { waiting = (await db.collection(SIGNUPS_COLLECTION).doc(m).get()).exists; } catch (e) { waiting = true; }
+      try { waiting = (await signupsRef().doc(m).get()).exists; } catch (e) { waiting = true; }
       if (!waiting) { ops.push({ m, del: true }); freed++; }
     }
     for (let i = 0; i < ops.length; i += 400) {
       const batch = db.batch();
-      ops.slice(i, i + 400).forEach(o => { const ref = db.collection(CLAIMS_COLLECTION).doc(o.m); if (o.del) batch.delete(ref); else batch.set(ref, o.data); });
+      ops.slice(i, i + 400).forEach(o => { const ref = claimsRef().doc(o.m); if (o.del) batch.delete(ref); else batch.set(ref, o.data); });
       await batch.commit();
     }
     return { added, freed };
@@ -4547,11 +4527,11 @@ function autoOk(s) {
   if (m.sameNumber || m.queueDup || (m.byName && m.byName.status === REGISTERED)) return false;
   return !!(String(s.fullName || '').trim() && normalizeMobile(s.mobile) && signupFollowup(s, m) && signupCategory(s, m));
 }
-function pendingSignups() { if (!isLiveTournament()) return []; return signups.filter(s => !handledSignups.has(s.docId) && !participants.some(p => p.id === 'qr_' + s.docId)); }
+function pendingSignups() { return signups.filter(s => !handledSignups.has(s.docId) && !participants.some(p => p.id === 'qr_' + s.docId)); }
 
 function deleteSignupDoc(docId) {
   if (!db) return;
-  db.collection(SIGNUPS_COLLECTION).doc(docId).delete().then(() => scheduleClaimsSync(200)).catch(e => console.warn('Could not delete sign-up', e));
+  signupsRef().doc(docId).delete().then(() => scheduleClaimsSync(200)).catch(e => console.warn('Could not delete sign-up', e));
 }
 // Wait until this participant is safely saved to Firestore, then run fn (used to remove the queue entry).
 function afterSaved(id, fn) {
@@ -4564,7 +4544,6 @@ function afterSaved(id, fn) {
 }
 
 function processSignups() {
-  if (!isLiveTournament()) return;   // sign-ups belong to the live tournament only
   signups.filter(s => participants.some(p => p.id === 'qr_' + s.docId)).forEach(s => deleteSignupDoc(s.docId));
   if (autoAddSignups) pendingSignups().filter(autoOk).forEach(s => approveSignup(s.docId, true));
   renderQr();
@@ -4626,7 +4605,7 @@ function approveSignup(docId, auto) {
 // Publish team names (and category / followup names) so the public form can show them as dropdowns.
 let lastCfgSig = '', cfgFailAt = 0;
 function maybePublishSignupConfig() {
-  if (!db || !firebaseReady || !isAdmin() || !isLiveTournament() || !participants.length || Date.now() - cfgFailAt < 60000) return;
+  if (!db || !firebaseReady || !isAdmin() || (!participants.length && currentTournamentId === 'main') || Date.now() - cfgFailAt < 60000) return;   // a brand-new tournament has no players yet but its form still needs its name
   const uniq = arr => Array.from(new Set(arr.map(x => (x || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
   const categories = uniq([...(categoryMaster || []), ...participants.map(p => p.category)]);
   const followups = uniq(participants.map(p => p.followup));
@@ -4636,7 +4615,7 @@ function maybePublishSignupConfig() {
   lastCfgSig = sig;
   clearTimeout(maybePublishSignupConfig._t);
   maybePublishSignupConfig._t = setTimeout(() => {
-    db.collection(SIGNUPS_COLLECTION).doc('_config').set({ categories, followups, teams, tournamentName: tName(), updatedAt: Date.now() })
+    signupsRef().doc('_config').set({ categories, followups, teams, tournamentName: tName(), updatedAt: Date.now() })
       .catch(e => { lastCfgSig = ''; cfgFailAt = Date.now(); console.warn('Could not publish form options', e); });
   }, 1500);
 }
@@ -4648,12 +4627,6 @@ function renderQr() {
   maybePublishSignupConfig();
   const wrap = $id('signupsWrap');
   if (!wrap) return;
-  if (!isLiveTournament()) {
-    const live = tournaments.find(t => t.id === liveTournamentId);
-    $id('signupsErr').textContent = ''; $id('signupsCount').textContent = 0; $id('addAllSignups').style.display = 'none';
-    wrap.innerHTML = `<div class="empty-state">QR sign-ups are currently collected for <b>${escapeHtml(live ? live.name : 'another tournament')}</b>. You are viewing <b>${escapeHtml(tName())}</b>.<br>Switch to ${escapeHtml(live ? live.name : 'that tournament')} to review them${isAdmin() ? ', or open <b>Tournaments</b> and choose &ldquo;Use QR sign-ups for this one&rdquo; to point the QR form here' : ''}.</div>`;
-    return;
-  }
   $id('signupsErr').textContent = signupsError;
   $id('signupsCount').textContent = pend.length;
   $id('addAllSignups').style.display = pend.filter(autoOk).length > 1 ? '' : 'none';
@@ -4698,15 +4671,29 @@ function renderQr() {
 
 function setupQrTab() {
   const urlEl = $id('qrUrl'), say = (t, k) => { const m = $id('qrMsg'); m.textContent = t; m.className = 'add-msg ' + (k || ''); };
+  // Each tournament has its own registration link. The first one keeps the plain link (QR codes already printed still work);
+  // every other tournament's link ends in ?t=<its id>, which tells the form which tournament to register people into.
+  const urlKey = 'anandSignupUrl' + tournamentSuffix();
   let saved = '';
-  try { saved = localStorage.getItem('anandSignupUrl') || ''; } catch (e) {}
-  if (!saved && /^https?:/i.test(location.protocol)) { try { saved = new URL('register.html', location.href).href; } catch (e) {} }
+  try { saved = localStorage.getItem(urlKey) || ''; } catch (e) {}
+  if (!saved && /^https?:/i.test(location.protocol)) {
+    try {
+      let base = ''; try { base = (localStorage.getItem('anandSignupUrl') || '').split(/[?#]/)[0]; } catch (e) {}
+      const u = new URL(base || 'register.html', location.href); u.search = ''; u.hash = '';
+      if (currentTournamentId !== 'main') u.searchParams.set('t', currentTournamentId);
+      saved = u.href;
+    } catch (e) {}
+  }
   urlEl.value = saved;
   const draw = () => {
     const url = urlEl.value.trim();
     if (!/^https?:\/\/\S+$/i.test(url)) { say('Enter the full address, starting with https://', 'err'); return; }
     if (typeof QRCode === 'undefined') { say('QR library could not load. Check your internet connection and reload.', 'err'); return; }
-    try { localStorage.setItem('anandSignupUrl', url); } catch (e) {}
+    if (currentTournamentId !== 'main') {
+      let t = ''; try { t = new URL(url).searchParams.get('t') || ''; } catch (e) {}
+      if (t !== currentTournamentId) { say(`This link must end in ?t=${currentTournamentId} so people are registered into ${tName()}.`, 'err'); return; }
+    }
+    try { localStorage.setItem(urlKey, url); } catch (e) {}
     const box = $id('qrCanvas'); box.innerHTML = '';
     new QRCode(box, { text: url, width: 280, height: 280, colorDark: '#1A2257', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
     $id('qrUrlText').textContent = url;
@@ -6099,7 +6086,7 @@ function setupStatsTab() {
 
 // ---------------- Which version is this? ----------------
 // The page shows its own version at the bottom, and quietly checks the website for a newer one (cached copies are common on phones).
-const APP_BUILD = 2026121201;   // YYYYMMDD + two digits
+const APP_BUILD = 2026121202;   // YYYYMMDD + two digits
 const buildLabel = b => { const t = String(b); return t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6, 8) + ' #' + parseInt(t.slice(8), 10); };
 async function checkForNewVersion() {
   if (location.protocol === 'file:') return;
