@@ -895,6 +895,23 @@
   input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea { border-radius:10px; }
   :focus-visible { box-shadow:0 0 0 3px var(--card), 0 0 0 5px var(--blue-b); }
   .lock-card { border-radius:22px; }
+
+  /* ===== Collapsible icon rail (laptop): icons only by default, click to open/close ===== */
+  @media (min-width:1024px) {
+    body { padding-left:72px; }
+    nav.tabs { width:72px; padding:14px; z-index:700; cursor:pointer; transition:width .22s cubic-bezier(.4,0,.2,1), box-shadow .22s; }
+    nav.tabs.open { width:248px; box-shadow:24px 0 48px -24px rgba(7,10,34,.6); }
+    nav.tabs .nav-toggle { display:flex; align-items:center; gap:12px; margin-bottom:10px; white-space:nowrap; }
+    nav.tabs .nav-toggle svg { width:20px; height:20px; flex:none; transition:transform .22s; }
+    nav.tabs.open .nav-toggle svg { transform:rotate(180deg); }
+    nav.tabs:not(.open) .nav-toggle span, nav.tabs:not(.open) button > span:not(.tab-badge) { display:none; }
+    nav.tabs:not(.open) button { justify-content:center; padding:0; }
+    nav.tabs:not(.open) .tab-badge { position:absolute; top:4px; right:2px; margin:0; min-width:16px; height:16px; padding:0 4px; font-size:10px; line-height:16px; }
+    #teamsWrap { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  }
+  @media (min-width:1100px) { #teamsWrap { grid-template-columns:repeat(3, minmax(0,1fr)); } }
+  @media (min-width:1360px) { #teamsWrap { grid-template-columns:repeat(4, minmax(0,1fr)); } }
+  @media (max-width:1023px) { .nav-toggle { display:none !important; } }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -6259,6 +6276,18 @@ function center(){var b=nav.querySelector('.tab-btn.active');if(!b||nav.scrollWi
 nav.scrollTo({left:b.offsetLeft-(nav.clientWidth-b.offsetWidth)/2,behavior:'smooth'});}
 new MutationObserver(center).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
 window.addEventListener('load',center);})();
+</script>
+<script>
+/* Sidebar rail: icons only; click the rail (or the arrow) to open/close */
+(function(){var nav=document.querySelector('nav.tabs');if(!nav)return;var mq=matchMedia('(min-width:1024px)');
+var t=document.createElement('button');t.type='button';t.className='nav-toggle';t.setAttribute('aria-label','Expand or collapse menu');t.setAttribute('aria-expanded','false');
+t.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 17 5-5-5-5M6 17l5-5-5-5"/></svg><span>Collapse</span>';
+nav.insertBefore(t,nav.firstChild);
+nav.querySelectorAll('.tab-btn').forEach(function(b){var s=b.querySelector('span');if(s&&!b.title)b.title=s.textContent.trim();});
+function set(o){nav.classList.toggle('open',o);t.setAttribute('aria-expanded',o?'true':'false');}
+nav.addEventListener('click',function(e){if(!mq.matches)return;var b=e.target.closest('button');if(b&&b!==t){set(false);return;}set(!nav.classList.contains('open'));});
+document.addEventListener('click',function(e){if(!nav.contains(e.target))set(false);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});})();
 </script>
 </body>
 </html>
