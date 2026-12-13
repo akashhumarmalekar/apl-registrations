@@ -617,7 +617,8 @@
   /* ---------- Teams tab ---------- */
   .teams-toolbar-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   /* The Teams page is wider than the other tabs so four tables fit in one row. */
-  #panel-teams { --tw:min(1560px, calc(100vw - 48px)); width:var(--tw); margin-left:calc(50% - var(--tw) / 2); }
+  #panel-teams { width:auto; margin-left:0; }
+  @media (min-width:1024px) { #panel-teams { --tw:min(1560px, calc(100vw - var(--nav-w, 0px) - 64px)); width:var(--tw); margin-left:calc(50% - var(--tw) / 2); } }
   #teamsStats:empty { display:none; }
   #teamsWrap { display:grid; grid-template-columns:minmax(0, 1fr); gap:20px; align-items:start; }
   @media (min-width:620px)  { #teamsWrap { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
@@ -897,13 +898,14 @@
   .lock-card { border-radius:22px; }
 
   /* ===== Sidebar v4: grouped navigation, labelled rail, pinned or peek ===== */
+  @property --nav-w { syntax:'<length>'; inherits:true; initial-value:0px; }
   .nav-group { display:contents; }
   .nav-group[hidden] { display:none !important; }
   .nav-label, .nav-count, .nav-toggle, .nav-tip { display:none; }
 
   @media (min-width:1024px) {
-    body { padding-left:72px; transition:padding-left .24s cubic-bezier(.4,0,.2,1); }
-    body.nav-pinned { padding-left:256px; }
+    body { --nav-w:72px; padding-left:var(--nav-w); transition:--nav-w .24s cubic-bezier(.4,0,.2,1); }
+    body.nav-pinned { --nav-w:256px; }
     nav.tabs { width:72px; padding:14px 14px 20px; z-index:700; cursor:default; transition:width .24s cubic-bezier(.4,0,.2,1), box-shadow .24s; }
     nav.tabs.open { width:256px; box-shadow:24px 0 48px -24px rgba(7,10,34,.6); }
     body.nav-pinned nav.tabs.open { box-shadow:none; }
@@ -911,7 +913,7 @@
 
     /* groups + labels (collapsed: just a hairline divider) */
     .nav-group { display:flex; flex-direction:column; gap:2px; width:100%; }
-    .nav-label { position:relative; display:flex; align-items:flex-end; height:34px; padding:0 8px 6px; overflow:hidden; white-space:nowrap;
+    .nav-label { position:relative; display:flex; align-items:flex-end; height:40px; padding:0 8px 6px; overflow:hidden; white-space:nowrap;
       font-size:12.5px; font-weight:700; color:#8A95CF; transition:height .24s cubic-bezier(.4,0,.2,1); }
     .nav-label span { transition:opacity .18s; }
     .nav-label::after { content:""; position:absolute; left:10px; right:10px; top:8px; height:1px; background:rgba(255,255,255,.12); opacity:0; transition:opacity .18s; }
@@ -956,19 +958,23 @@
     .nav-tip.on { opacity:1; transform:translate(0,-50%); }
     .nav-tip kbd { font:inherit; font-size:11px; padding:0 6px; border-radius:5px; background:rgba(255,255,255,.14); }
 
-    #teamsWrap { grid-template-columns:repeat(2, minmax(0,1fr)); }
-    body.nav-pinned #teamsWrap { grid-template-columns:repeat(auto-fill, minmax(290px,1fr)); }
+    #teamsWrap { grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); }
   }
   @media (min-width:1024px) and (max-height:780px) {
+    header.top { padding-top:16px; padding-bottom:24px; }
+    .brand-badge img { height:68px; }
+    .brand-text h1 { font-size:clamp(22px,2.4vw,28px); }
+    .panel { padding-top:18px; }
     nav.tabs { padding-top:10px; }
     nav.tabs button { height:38px; }
     nav.tabs button svg.ti { padding:6px; }
     nav.tabs button.active::before { top:8px; bottom:8px; }
-    .nav-label { height:28px; padding-bottom:4px; }
+    .nav-label { height:34px; padding-bottom:4px; }
   }
-  @media (min-width:1100px) { #teamsWrap { grid-template-columns:repeat(3, minmax(0,1fr)); } }
-  @media (min-width:1360px) { #teamsWrap { grid-template-columns:repeat(4, minmax(0,1fr)); } }
-  @media (min-width:1024px) { body.nav-pinned #teamsWrap { grid-template-columns:repeat(auto-fill, minmax(290px,1fr)); } }
+
+  /* ---- phone / touch polish ---- */
+  @media (max-width:640px) { #btnManageCategories { flex:0 0 auto; } }
+  @media (pointer:coarse) { .search-card .hint { display:none; } }
   body.nav-noanim, body.nav-noanim nav.tabs, body.nav-noanim nav.tabs * { transition:none !important; }
   @media (max-width:1023px) { .nav-toggle, .nav-tip { display:none !important; } }
   @media print { body, body.nav-pinned { padding:0; } .nav-tip { display:none; } }
@@ -1057,7 +1063,7 @@
         <label for="categoryInput" style="margin:0; flex:1;">Category (required)</label>
         <button type="button" class="btn small" id="btnManageCategories" style="margin-left:auto;">Add/edit categories</button>
       </div>
-      <input type="text" id="categoryInput" autocomplete="off" placeholder="Required — click to see all categories, or type to filter">
+      <input type="text" id="categoryInput" autocomplete="off" placeholder="Required — choose or type to filter">
       <div id="categorySuggestions"></div>
       <datalist id="categoryDatalist"></datalist>
       <div class="status-msg" id="statusMsg"></div>
@@ -1184,7 +1190,7 @@
           <div class="fg"><label for="addName">Full name <b>*</b></label><input id="addName" type="text" autocomplete="off" placeholder="e.g. Abhay Ramesh Kotadiya"></div>
           <div class="fg"><label for="addFollowup">Followup <b>*</b></label><input id="addFollowup" type="text" list="followupDatalist" autocomplete="off" placeholder="Followup person"></div>
           <div class="fg"><label for="addMobile">Contact (mobile) <b>*</b></label><input id="addMobile" type="tel" inputmode="tel" autocomplete="off" placeholder="10-digit number"></div>
-          <div class="fg"><label for="addReference">Reference name<span class="fg-hint">optional</span></label><input id="addReference" type="text" list="referenceDatalist" autocomplete="off" placeholder="Name of the person who brought them"></div>
+          <div class="fg"><label for="addReference">Reference name<span class="fg-hint">optional</span></label><input id="addReference" type="text" list="referenceDatalist" autocomplete="off" placeholder="Who brought them"></div>
           <div class="fg"><label for="addTeam">Team</label><select id="addTeam"><option value="">Reserved (no team)</option></select></div>
           <div class="fg"><label for="addCategory">Category <b>*</b></label><input id="addCategory" type="text" list="categoryDatalist" autocomplete="off" placeholder="e.g. Batsman"></div>
           <div class="fg"><label for="addStatus">Status</label><select id="addStatus"><option value="Registered" selected>Registered</option><option value="Not Registered">Not Registered</option></select></div>
