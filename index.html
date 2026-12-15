@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026121501">
+<meta name="app-build" content="2026121502">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Anand APL 2026 - Tournament Registration</title>
 <meta name="theme-color" content="#1A2257">
@@ -658,7 +658,21 @@
   .team-edit-btn:active { transform:translateY(1px); }
   .team-edit-btn:focus-visible { outline:none; box-shadow:0 0 0 3px rgba(255,255,255,.7); }
   .team-edit-btn svg { width:15px; height:15px; }
-  .team-rename-info { margin:0 0 12px; font-size:13px; color:var(--muted); }
+  .team-rename-info { margin:8px 0 0; font-size:12.5px; color:var(--muted); }
+  .team-badge.has-logo { background:#fff; padding:3px; box-shadow:0 10px 18px -8px rgba(0,0,0,.5); }
+  .team-badge.has-logo img { display:block; width:100%; height:100%; object-fit:contain; border-radius:11px; }
+  .team-badge-btn { appearance:none; border:0; padding:0; cursor:pointer; transition:filter .12s, transform .08s; }
+  .team-badge-btn:hover { filter:brightness(1.1); }
+  .team-badge-btn:active { transform:translateY(1px); }
+  .team-badge-btn:focus-visible { outline:none; box-shadow:0 0 0 3px rgba(255,255,255,.7); }
+  .team-edit-label, .team-logo-label { display:block; margin:0 0 6px; font-size:12.5px; font-weight:700; color:var(--muted); }
+  .team-logo-label { margin-top:18px; }
+  .team-logo-edit { display:flex; align-items:center; gap:14px; }
+  .team-logo-preview { flex:none; width:76px; height:76px; border-radius:20px; overflow:hidden; border:1px solid var(--border); background:#fff; display:flex; align-items:center; justify-content:center; }
+  .team-logo-preview img { display:block; width:100%; height:100%; object-fit:contain; padding:4px; box-sizing:border-box; }
+  .team-logo-preview .team-badge { width:100%; height:100%; border-radius:0; font-size:24px; box-shadow:none; }
+  .team-logo-actions { display:flex; flex-wrap:wrap; gap:8px; }
+  .team-logo-hint { margin:8px 0 0; font-size:12px; color:var(--muted); }
   /* narrow cards (4 per row): icon-only button so long team names keep their room */
   @container (max-width: 340px) { .team-share-btn span { display:none; } .team-share-btn { padding:9px; } .team-share-btn svg { width:16px; height:16px; } }
   .stat-card.clickable { cursor:pointer; position:relative; transition:transform .15s, box-shadow .15s; }
@@ -700,7 +714,9 @@
     --pill-bg:#EDF0FA; --muted:#646D96;
   }
   .team-export-card .cat-pill { background:var(--ct, #EDF0FA); color:var(--cc, #646D96); }
-  .tx-head { padding:26px 24px 22px; color:#fff; background:linear-gradient(135deg, #131A4A 0%, #29357A 60%, #3A2E92 100%); }
+  .tx-head.has-logo { padding-right:132px; }
+  .tx-logo { position:absolute; top:22px; right:22px; width:88px; height:88px; box-sizing:border-box; padding:6px; border-radius:22px; background:#fff; object-fit:contain; }
+  .tx-head { position:relative; padding:26px 24px 22px; color:#fff; background:linear-gradient(135deg, #131A4A 0%, #29357A 60%, #3A2E92 100%); }
   .tx-tourn { font-size:12px; font-weight:700; letter-spacing:2.2px; text-transform:uppercase; color:#8FE3F0; }
   .tx-team { margin-top:8px; font-family:"Sora", "Segoe UI", system-ui, sans-serif; font-size:34px; font-weight:800; line-height:1.08; letter-spacing:-.02em; word-break:break-word; }
   .tx-count { display:inline-block; margin-top:14px; padding:5px 14px; border-radius:999px; background:#F86818; color:#fff; font-size:13px; font-weight:800; }
@@ -1664,6 +1680,81 @@ function clearConnectionBanner() {
   if (el) el.remove();
 }
 
+// ---------------- Team logos ----------------
+// One small picture per team. They live in their own document (<state doc>_teamlogos) so the images never make the
+// players document heavy, and every device sees a new logo straight away.
+let teamLogos = {};            // team key (lower-case name) -> PNG data URL
+let teamLogosUnsub = null;
+const teamLogoKey = name => cleanTeam(name).toLowerCase();
+const isSafeLogo = v => typeof v === 'string' && v.length < 120000 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(v);
+const teamLogoFor = name => { const v = teamLogos[teamLogoKey(name)]; return isSafeLogo(v) ? v : ''; };
+const teamLogoDocKey = k => encodeURIComponent(k).replace(/\./g, '%2E');
+const teamLogoFromDocKey = k => { try { return decodeURIComponent(k); } catch (e) { return k; } };
+const teamLogosRef = () => db.collection(FIRESTORE_COLLECTION).doc(currentStateDocId() + '_teamlogos');
+
+function subscribeTeamLogos() {
+  if (!firebaseReady || !db) return;
+  try { if (teamLogosUnsub) teamLogosUnsub(); } catch (e) {}
+  teamLogosUnsub = teamLogosRef().onSnapshot(snap => {
+    if (snap.metadata.hasPendingWrites) return;   // echo of our own write; the local copy is already up to date
+    const d = snap.exists ? (snap.data() || {}) : {};
+    const next = {};
+    if (d.logos && typeof d.logos === 'object') {
+      Object.keys(d.logos).forEach(k => { if (isSafeLogo(d.logos[k])) next[teamLogoFromDocKey(k)] = d.logos[k]; });
+    }
+    teamLogos = next;
+    renderTeams();
+  }, err => console.warn('Could not read the team logos', err));
+}
+
+// changes: { teamKey: dataURL | null }  (null removes the logo). The local copy changes right away; the save follows.
+async function saveTeamLogoChanges(changes) {
+  const keys = Object.keys(changes);
+  if (!keys.length) return true;
+  keys.forEach(k => { if (changes[k]) teamLogos[k] = changes[k]; else delete teamLogos[k]; });
+  if (!firebaseReady || !db) return true;   // local demo mode: kept for this session only
+  try {
+    const logos = {};
+    keys.forEach(k => { logos[teamLogoDocKey(k)] = changes[k] || firebase.firestore.FieldValue.delete(); });
+    await teamLogosRef().set({ logos, updatedAt: Date.now() }, { merge: true });
+    return true;
+  } catch (e) {
+    console.error('Saving team logos failed', e);
+    alert('The logo is showing on this device, but it could not be saved for the other devices. Check your connection and try again.');
+    return false;
+  }
+}
+
+// Reads a picture the user picked, fits it inside a small square (nothing is cropped) and returns a PNG data URL.
+function readTeamLogoFile(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\//.test(file.type || '')) { reject(new Error('Please choose a picture (JPG, PNG, WebP, ...).')); return; }
+    if (file.size > 15 * 1024 * 1024) { reject(new Error('That picture is over 15 MB. Please choose a smaller one.')); return; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        if (!w || !h) throw new Error('empty image');
+        let out = '';
+        for (const size of [160, 128, 96, 64]) {
+          const c = document.createElement('canvas'); c.width = c.height = size;
+          const ctx = c.getContext('2d');
+          const k = Math.min(size / w, size / h), dw = w * k, dh = h * k;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
+          out = c.toDataURL('image/png');
+          if (out.length <= 50000) break;      // keep each logo small
+        }
+        resolve(out);
+      } catch (e) { reject(new Error("Couldn't read that picture. Try a JPG or PNG.")); }
+      finally { URL.revokeObjectURL(url); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Couldn't read that picture. Try a JPG or PNG.")); };
+    img.src = url;
+  });
+}
+
 function applyRemoteState(data) {
   const remoteParticipants = Array.isArray(data.participants) ? data.participants : [];
   if (participantsFullReplace || dirtyParticipantIds.size === 0) {
@@ -1784,6 +1875,7 @@ async function loadState() {
 
   await loadTournamentRegistry();
   const docRef = db.collection(FIRESTORE_COLLECTION).doc(currentStateDocId());
+  subscribeTeamLogos();
   try {
     const snap = await docRef.get();
     if (snap.exists) {
@@ -5031,6 +5123,14 @@ function teamCategoryCounts(players) {
   return Array.from(counts.entries());
 }
 
+function teamBadgeHtml(name, isUnassigned) {
+  const logo = isUnassigned ? '' : teamLogoFor(name);
+  const inner = logo ? `<img src="${logo}" alt="" draggable="false">` : (isUnassigned ? '\u2013' : escapeHtml(teamInitials(name)));
+  const cls = 'team-badge' + (logo ? ' has-logo' : '');
+  if (isUnassigned || !isAdmin()) return `<div class="${cls}">${inner}</div>`;
+  return `<button type="button" class="${cls} team-badge-btn" data-team="${escapeHtml(name)}" title="Change the logo of ${escapeHtml(name)}" aria-label="Change the logo of ${escapeHtml(name)}">${inner}</button>`;
+}
+
 function teamCardHtml(name, players, isUnassigned) {
   const chips = teamCategoryCounts(players)
     .map(([c, n]) => `<span class="team-chip ${catClass(c)}">${escapeHtml(c || 'No category')}<b>${n}</b></span>`).join('');
@@ -5046,9 +5146,9 @@ function teamCardHtml(name, players, isUnassigned) {
   const share = isUnassigned ? ''
     : `<button type="button" class="team-share-btn" data-team="${escapeHtml(name)}" title="Share ${escapeHtml(name)} on WhatsApp as an image" aria-label="Share ${escapeHtml(name)} as an image">${TEAM_SHARE_ICON}<span>Share</span></button>`;
   const edit = isUnassigned ? ''
-    : `<button type="button" class="team-edit-btn" data-admin data-team="${escapeHtml(name)}" title="Rename ${escapeHtml(name)}" aria-label="Rename ${escapeHtml(name)}">${TEAM_EDIT_ICON}</button>`;
+    : `<button type="button" class="team-edit-btn" data-admin data-team="${escapeHtml(name)}" title="Edit name and logo of ${escapeHtml(name)}" aria-label="Edit name and logo of ${escapeHtml(name)}">${TEAM_EDIT_ICON}</button>`;
   return `<div class="team-card${isUnassigned ? ' unassigned' : ''}">
-    <div class="team-head"><div class="team-badge">${isUnassigned ? '\u2013' : escapeHtml(teamInitials(name))}</div><div class="team-title"><h3>${escapeHtml(name)}</h3><span class="team-count">${players.length} player${players.length === 1 ? '' : 's'}</span></div>${edit}${share}</div>
+    <div class="team-head">${teamBadgeHtml(name, isUnassigned)}<div class="team-title"><h3>${escapeHtml(name)}</h3><span class="team-count">${players.length} player${players.length === 1 ? '' : 's'}</span></div>${edit}${share}</div>
     <div class="team-chips">${chips}</div>
     <div class="team-scroll"><table class="team-tbl"><thead><tr><th>#</th><th>Player</th><th>Mobile</th></tr></thead><tbody>${rows}</tbody></table></div>
   </div>`;
@@ -5056,6 +5156,7 @@ function teamCardHtml(name, players, isUnassigned) {
 
 // The picture that gets shared: one team, branded header, roster with category tags.
 function teamExportCardHtml(team) {
+  const logo = teamLogoFor(team.name);
   const chips = teamCategoryCounts(team.players)
     .map(([c, n]) => `<span class="tx-chip ${catClass(c)}">${escapeHtml(c || 'No category')}<b>${n}</b></span>`).join('');
   const rows = team.players.map((p, i) => {
@@ -5063,7 +5164,7 @@ function teamExportCardHtml(team) {
     return `<div class="tx-row ${cc}${isLeadClass(cc) ? ' lead' : ''}"><div class="tx-idx">${i + 1}</div><div class="tx-main"><div class="tx-name">${escapeHtml(p.fullName)}</div>${(p.mobile || '').trim() ? `<div class="tx-mob">${escapeHtml(p.mobile)}</div>` : ''}</div>${(p.category || '').trim() ? catPillHtml(p.category) : ''}</div>`;
   }).join('');
   return `<div class="team-export-card">
-    <div class="tx-head"><div class="tx-tourn">${escapeHtml(tName())}</div><div class="tx-team">${escapeHtml(team.name)}</div><div class="tx-count">${team.players.length} player${team.players.length === 1 ? '' : 's'}</div></div>
+    <div class="tx-head${logo ? ' has-logo' : ''}">${logo ? `<img class="tx-logo" src="${logo}" alt="">` : ''}<div class="tx-tourn">${escapeHtml(tName())}</div><div class="tx-team">${escapeHtml(team.name)}</div><div class="tx-count">${team.players.length} player${team.players.length === 1 ? '' : 's'}</div></div>
     <div class="tx-strip"></div>
     <div class="tx-chips">${chips}</div>
     <div class="tx-rows">${rows}</div>
@@ -5195,11 +5296,20 @@ function drawTeamPdfBlockHead(doc, team, y, chips, contentW) {
   doc.setFillColor(248, 104, 24); doc.roundedRect(mx + contentW - 12 - bw, y + 9, bw, 18, 9, 9, 'F');
   doc.setTextColor(255, 255, 255); doc.text(count, mx + contentW - 12 - bw / 2, y + 21, { align: 'center' });
 
+  const logo = team.reserve ? '' : teamLogoFor(team.name);
+  let nameX = mx + 12;
+  if (logo) {
+    try {
+      doc.setFillColor(255, 255, 255); doc.roundedRect(mx + 8, y + 4, 28, 28, 6, 6, 'F');
+      doc.addImage(logo, 'PNG', mx + 10, y + 6, 24, 24);
+      nameX = mx + 44;
+    } catch (e) { nameX = mx + 12; }
+  }
   let fs = 16;
-  const maxW = contentW - 24 - bw - 12;
+  const maxW = contentW - 24 - bw - 12 - (nameX - (mx + 12));
   doc.setFontSize(fs); doc.setTextColor(255, 255, 255);
   while (fs > 10 && doc.getTextWidth(team.name) > maxW) { fs -= 1; doc.setFontSize(fs); }
-  doc.text(team.name, mx + 12, y + 23);
+  doc.text(team.name, nameX, y + 23);
 
   const cy = y + headH + stripH + gap;
   doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5);
@@ -5309,57 +5419,117 @@ function openUnsoldModal(keepScroll) {
   }));
 }
 
-// Rename a team: every player in it moves to the new name. If the new name is another existing team, the two are merged.
-function openRenameTeamModal(oldName, prefill, errorMsg) {
+// Edit a team: its name and its logo. Renaming moves every player in it to the new name; if the new name is another
+// existing team, the two are merged.
+function openEditTeamModal(oldName) {
   if (!isAdmin()) return;
-  const key = cleanTeam(oldName).toLowerCase();
-  const members = participants.filter(p => cleanTeam(p.team).toLowerCase() === key);
+  const key = teamLogoKey(oldName);
+  const members = participants.filter(p => teamLogoKey(p.team) === key);
   if (!members.length) { alert('That team no longer exists.'); return; }
   const shown = cleanTeam(members[0].team);
-  const value = prefill != null ? prefill : shown;
+  let logo;          // undefined = unchanged, a data URL = new picture, null = remove the picture
+  let busy = false;
   openModal(`
-    <h3>Rename team</h3>
-    <p class="team-rename-info">${escapeHtml(shown)} &middot; ${members.length} player${members.length === 1 ? '' : 's'} will move to the new name.</p>
-    <input type="text" id="renameTeamInput" maxlength="60" autocomplete="off" value="${escapeHtml(value)}" aria-label="New team name">
-    <div class="modal-error" id="renameTeamError" style="${errorMsg ? 'display:block;' : ''}">${escapeHtml(errorMsg || '')}</div>
+    <h3>Edit team</h3>
+    <label class="team-edit-label" for="editTeamName">Team name</label>
+    <input type="text" id="editTeamName" maxlength="60" autocomplete="off" value="${escapeHtml(shown)}">
+    <p class="team-rename-info">${members.length} player${members.length === 1 ? '' : 's'} in this team.</p>
+    <span class="team-logo-label">Team logo</span>
+    <div class="team-logo-edit">
+      <div class="team-logo-preview" id="editTeamLogoPreview"></div>
+      <div class="team-logo-actions">
+        <button type="button" class="btn" id="editTeamLogoPick">Upload photo</button>
+        <button type="button" class="btn" id="editTeamLogoClear">Remove</button>
+        <input type="file" id="editTeamLogoFile" accept="image/*" hidden>
+      </div>
+    </div>
+    <p class="team-logo-hint">Any JPG or PNG works. It is resized to fit and shown on the team card, the shared image and the PDF.</p>
+    <div class="modal-error" id="editTeamError"></div>
     <div class="btn-row">
-      <button class="btn primary" id="renameTeamOk">Save</button>
-      <button class="btn" id="renameTeamCancel">Cancel</button>
+      <button class="btn primary" id="editTeamOk">Save</button>
+      <button class="btn" id="editTeamCancel">Cancel</button>
     </div>
   `);
-  const input = document.getElementById('renameTeamInput');
-  const fail = msg => { const el = document.getElementById('renameTeamError'); el.textContent = msg; el.style.display = 'block'; input.focus(); };
+  const input = document.getElementById('editTeamName');
+  const preview = document.getElementById('editTeamLogoPreview');
+  const fileInput = document.getElementById('editTeamLogoFile');
+  const clearBtn = document.getElementById('editTeamLogoClear');
+  const okBtn = document.getElementById('editTeamOk');
+  const fail = msg => { const el = document.getElementById('editTeamError'); el.textContent = msg; el.style.display = 'block'; };
+  const clearFail = () => { const el = document.getElementById('editTeamError'); el.textContent = ''; el.style.display = 'none'; };
+  const currentLogo = () => logo === undefined ? teamLogoFor(shown) : (logo || '');
+  const refreshPreview = () => {
+    const cur = currentLogo();
+    preview.innerHTML = cur ? `<img src="${cur}" alt="Team logo">` : `<div class="team-badge">${escapeHtml(teamInitials(input.value.trim() || shown))}</div>`;
+    clearBtn.disabled = !cur;
+  };
+  refreshPreview();
+  input.addEventListener('input', () => { if (!currentLogo()) refreshPreview(); });
+
+  document.getElementById('editTeamLogoPick').addEventListener('click', () => fileInput.click());
+  clearBtn.addEventListener('click', () => { logo = null; clearFail(); refreshPreview(); });
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files && fileInput.files[0];
+    fileInput.value = '';
+    if (!file) return;
+    clearFail(); busy = true; okBtn.disabled = true;
+    try { logo = await readTeamLogoFile(file); refreshPreview(); }
+    catch (e) { fail(e.message || "Couldn't read that picture."); }
+    finally { busy = false; okBtn.disabled = false; }
+  });
+
   const submit = () => {
+    if (busy) return;
     const raw = input.value;
     const next = cleanTeam(raw);
     if (!next) {
-      return fail(raw.trim() ? '\u201C' + raw.trim() + '\u201D cannot be used as a team name. Pick a different name.' : 'Team name cannot be empty.');
+      fail(raw.trim() ? '\u201C' + raw.trim() + '\u201D cannot be used as a team name. Pick a different name.' : 'Team name cannot be empty.');
+      input.focus(); return;
     }
-    if (next === shown) { closeModal(); return; }                       // nothing changed
-    const clash = teamNames().find(n => n.toLowerCase() === next.toLowerCase() && n.toLowerCase() !== key);
-    if (clash) {
-      const n = participants.filter(p => cleanTeam(p.team).toLowerCase() === clash.toLowerCase()).length;
-      if (!window.confirm(`A team named "${clash}" already exists (${n} player${n === 1 ? '' : 's'}). Merge ${shown} into it? All ${members.length + n} players will be in "${clash}".`)) return;
-      applyTeamRename(key, clash);
-      return;
+    const renaming = next !== shown;
+    if (!renaming && logo === undefined) { closeModal(); return; }   // nothing changed
+    let target = next;
+    if (renaming) {
+      const clash = teamNames().find(n => n.toLowerCase() === next.toLowerCase() && n.toLowerCase() !== key);
+      if (clash) {
+        const n = participants.filter(p => teamLogoKey(p.team) === clash.toLowerCase()).length;
+        if (!window.confirm(`A team named "${clash}" already exists (${n} player${n === 1 ? '' : 's'}). Merge ${shown} into it? All ${members.length + n} players will be in "${clash}".`)) return;
+        target = clash;
+      }
     }
-    applyTeamRename(key, next);
+    applyTeamEdit(key, target, logo, renaming);
   };
-  document.getElementById('renameTeamOk').addEventListener('click', submit);
-  document.getElementById('renameTeamCancel').addEventListener('click', closeModal);
+  okBtn.addEventListener('click', submit);
+  document.getElementById('editTeamCancel').addEventListener('click', closeModal);
   input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
   input.focus(); input.select();
 }
 
-function applyTeamRename(oldKey, newName) {
-  requirePin(() => {
-    let n = 0;
-    participants.forEach(p => {
-      if (cleanTeam(p.team).toLowerCase() === oldKey) { p.team = newName; markParticipantDirty(p.id); n++; }
-    });
-    if (!n) return;
+function applyTeamEdit(oldKey, newName, logoChange, renaming) {
+  requirePin(async () => {
+    const newKey = newName.toLowerCase();
+    if (renaming) {
+      let n = 0;
+      participants.forEach(p => {
+        if (cleanTeam(p.team).toLowerCase() === oldKey) { n++; if (p.team !== newName) { p.team = newName; markParticipantDirty(p.id); } }
+      });
+      if (!n) { closeModal(); return; }
+    }
+    // the logo follows the team to its new name (in a merge, the team that is kept keeps its own logo)
+    const changes = {};
+    if (logoChange === undefined) {
+      if (newKey !== oldKey && teamLogos[oldKey]) {
+        if (!teamLogos[newKey]) changes[newKey] = teamLogos[oldKey];
+        changes[oldKey] = null;
+      }
+    } else {
+      if (newKey !== oldKey) changes[oldKey] = null;
+      changes[newKey] = logoChange;
+    }
+    const saving = saveTeamLogoChanges(changes);   // the local copy changes immediately
     closeModal();
     renderAll(); refreshSuggestions(); scheduleSave();
+    await saving;
   });
 }
 
@@ -5373,8 +5543,8 @@ function setupTeamsTab() {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-action="unsold"]')) { e.preventDefault(); openUnsoldModal(); }
   });
   document.getElementById('teamsWrap').addEventListener('click', e => {
-    const editBtn = e.target.closest('.team-edit-btn');
-    if (editBtn) { openRenameTeamModal(editBtn.dataset.team); return; }
+    const editBtn = e.target.closest('.team-edit-btn, .team-badge-btn');
+    if (editBtn) { openEditTeamModal(editBtn.dataset.team); return; }
     const btn = e.target.closest('.team-share-btn');
     if (btn) shareTeamImage(btn.dataset.team, btn);
   });
@@ -6355,7 +6525,7 @@ function setupStatsTab() {
 
 // ---------------- Which version is this? ----------------
 // The page shows its own version at the bottom, and quietly checks the website for a newer one (cached copies are common on phones).
-const APP_BUILD = 2026121501;   // YYYYMMDD + two digits
+const APP_BUILD = 2026121502;   // YYYYMMDD + two digits
 const buildLabel = b => { const t = String(b); return t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6, 8) + ' #' + parseInt(t.slice(8), 10); };
 async function checkForNewVersion() {
   if (location.protocol === 'file:') return;
