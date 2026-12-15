@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026121505">
+<meta name="app-build" content="2026121506">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Anand APL 2026 - Tournament Registration</title>
 <meta name="theme-color" content="#1A2257">
@@ -457,6 +457,22 @@
   #qrCanvas { display:flex; justify-content:center; }
   #qrCanvas img, #qrCanvas canvas { max-width:100%; height:auto; }
   .qr-url { margin-top:14px; font-size:12px; color:#646D96; word-break:break-all; }
+  .qr-gate { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin:0 0 20px; padding:14px 16px; background:var(--gate-bg, var(--card-2)); border:1px solid var(--gate-b, var(--border)); border-radius:var(--radius-sm); }
+  .qr-gate.open { --gate-bg:var(--green-bg); --gate-b:rgba(14,143,95,.35); }
+  .qr-gate.closed { --gate-bg:var(--red-bg); --gate-b:rgba(209,38,63,.38); }
+  .qr-gate-main { display:flex; align-items:center; gap:12px; min-width:0; flex:1; }
+  .qr-gate-dot { flex:none; width:12px; height:12px; border-radius:50%; background:var(--green); box-shadow:0 0 0 4px rgba(14,143,95,.2); }
+  .qr-gate.closed .qr-gate-dot { background:var(--red); box-shadow:0 0 0 4px rgba(209,38,63,.2); }
+  .qr-gate-title { font-size:15px; font-weight:800; }
+  .qr-gate-sub { margin-top:2px; font-size:12.5px; color:var(--muted); line-height:1.45; }
+  .qr-poster.closed #qrCanvas { position:relative; }
+  .qr-poster.closed #qrCanvas > * { opacity:.14; filter:grayscale(1); }
+  .qr-poster.closed #qrCanvas::after { content:"REGISTRATION CLOSED"; position:absolute; left:50%; top:50%; transform:translate(-50%, -50%) rotate(-12deg); padding:8px 14px; border:3px solid #D1263F; border-radius:10px; background:rgba(255,255,255,.92); color:#D1263F; font-family:var(--display); font-size:19px; font-weight:800; letter-spacing:.03em; white-space:nowrap; }
+  .dash-pill { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; font:inherit; font-size:12.5px; font-weight:700; border-radius:999px; border:1px solid var(--pb, var(--border)); background:var(--pbg, var(--card-2)); color:var(--pc, var(--text)); cursor:pointer; }
+  .dash-pill[hidden] { display:none; }
+  .dash-pill::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; }
+  .dash-pill.open { --pbg:var(--green-bg); --pc:var(--green); --pb:rgba(14,143,95,.35); }
+  .dash-pill.closed { --pbg:var(--red-bg); --pc:var(--red); --pb:rgba(209,38,63,.38); }
 
   /* ---------- Sign-in, roles and the Access tab ---------- */
   html[data-role="viewer"] .tab-btn[data-tab="register"], html[data-role="viewer"] .tab-btn[data-tab="records"], html[data-role="viewer"] .tab-btn[data-tab="qr"],
@@ -1335,6 +1351,11 @@
 
   <section class="panel" id="panel-qr">
     <div class="card" id="qrCard">
+      <div class="qr-gate open" id="qrGate">
+        <div class="qr-gate-main"><span class="qr-gate-dot" aria-hidden="true"></span>
+          <div><div class="qr-gate-title" id="qrGateTitle">Registration is open</div><div class="qr-gate-sub" id="qrGateSub">Anyone who scans the QR code can sign up.</div></div></div>
+        <button type="button" class="btn danger" id="qrGateBtn" data-admin>Close registration</button>
+      </div>
       <h3>Registration QR code</h3>
       <p class="desc">Upload <b>register.html</b> to any web host, paste its public address here, then print or display the QR code. People scan it and enter their full name, reference name, team, contact number and whether they are a New or Existing player. They appear in the queue below instantly, where you add their followup and category and press Add.</p>
       <div class="fg"><label for="qrUrl">Registration form address (URL)</label><input id="qrUrl" type="url" placeholder="https://your-site.com/register.html"></div>
@@ -1347,7 +1368,7 @@
       <div class="qr-poster" id="qrPoster" hidden>
         <img class="qr-logo" data-brand alt="Atmiya Premier League logo">
         <div class="qr-title js-tname">Anand APL 2026</div>
-        <div class="qr-sub">Scan to register</div>
+        <div class="qr-sub" id="qrSub">Scan to register</div>
         <div id="qrCanvas"></div>
         <div class="qr-url" id="qrUrlText"></div>
       </div>
@@ -1360,6 +1381,7 @@
       </div>
     </div>
     <div class="add-msg err" id="signupsErr"></div>
+    <p class="hint" id="signupsClosedNote" hidden style="margin:0 0 12px;">Registration is closed. Sign-ups that still arrive are not added automatically; add or dismiss them yourself.</p>
     <div id="signupsWrap"></div>
     <p class="hint">Fill in the <b>Followup</b> and <b>Category</b> (an existing player's are filled in for you), check the rest, then press <b>Add</b>. New people are added as <b>Registered</b>, with the reference and team they gave. If the name already exists in your list, that person is marked Registered instead of being duplicated. A mobile number can only be used once: a sign-up whose number already belongs to another player, or came in earlier in this queue, cannot be added. Auto-add and Add all only handle sign-ups that already have a followup and category, and skip anything that needs a decision.</p>
   </section>
@@ -1420,6 +1442,7 @@
   <section class="panel" id="panel-dashboard">
     <div class="dash-head">
       <div><h2>Dashboard</h2><div class="dmeta" id="dashMeta"></div></div>
+      <button type="button" class="dash-pill open" id="dashQr" title="Open the QR tab" hidden></button>
     </div>
     <div id="dashBody"></div>
   </section>
@@ -2672,7 +2695,19 @@ function dashHtml() {
   return kpis + '<div class="dash-grid">' + progress + daily + categories + followups + teamsCard + attention + shirts + latestCard + refsCard + stats + '</div>';
 }
 
+// Small Open / Closed chip next to the Dashboard title (admins only: the status comes from the admin sign-up listener).
+function dashQrPill() {
+  const el = document.getElementById('dashQr');
+  if (!el) return;
+  const show = isAdmin() && !!db;
+  el.hidden = !show;
+  if (!show) return;
+  el.className = 'dash-pill ' + (signupOpen ? 'open' : 'closed');
+  el.textContent = 'QR registration: ' + (signupOpen ? 'Open' : 'Closed');
+}
+
 function renderDashboard() {
+  dashQrPill();
   const wrap = document.getElementById('dashBody');
   if (!wrap) return;
   try {
@@ -2696,6 +2731,8 @@ function setupDashboard() {
   });
   const tabBtn = document.querySelector('.tab-btn[data-tab="dashboard"]');
   if (tabBtn) tabBtn.addEventListener('click', renderDashboard);
+  const qrPill = document.getElementById('dashQr');
+  if (qrPill) qrPill.addEventListener('click', () => { const t = document.querySelector('.tab-btn[data-tab="qr"]'); if (t) { t.click(); window.scrollTo({ top: 0 }); } });
 }
 
 function renderAll() {
@@ -5123,12 +5160,15 @@ let signupsUnsub = null;
 const handledSignups = new Set();
 const signupDrafts = {};   // what you have typed into a queue row but not added yet, so a new sign-up arriving does not wipe it
 let autoAddSignups = false;
+let signupOpen = true;   // false = the public QR form is switched off (published to the form as registrationOpen)
 try { autoAddSignups = localStorage.getItem('anandAutoAdd') === '1'; } catch (e) {}
 const normName = x => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
 
 function startSignupsListener() {
   if (!db || signupsUnsub || !isAdmin()) return;
   signupsUnsub = signupsRef().onSnapshot(snap => {
+    const cfgDoc = snap.docs.find(d => d.id === '_config');
+    signupOpen = !(cfgDoc && cfgDoc.data() && cfgDoc.data().registrationOpen === false);   // no flag = open, as before
     signups = snap.docs.filter(d => d.id !== '_config').map(d => ({ docId: d.id, ...d.data() }))
       .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
     signupsError = ''; signupsLoaded = true;
@@ -5237,7 +5277,7 @@ function afterSaved(id, fn) {
 
 function processSignups() {
   signups.filter(s => participants.some(p => p.id === 'qr_' + s.docId)).forEach(s => deleteSignupDoc(s.docId));
-  if (autoAddSignups) pendingSignups().filter(autoOk).forEach(s => approveSignup(s.docId, true));
+  if (autoAddSignups && signupOpen) pendingSignups().filter(autoOk).forEach(s => approveSignup(s.docId, true));   // nothing is added automatically while registration is closed
   renderQr();
 }
 
@@ -5310,15 +5350,53 @@ function maybePublishSignupConfig() {
   lastCfgSig = sig;
   clearTimeout(maybePublishSignupConfig._t);
   maybePublishSignupConfig._t = setTimeout(() => {
-    signupsRef().doc('_config').set({ categories, followups, teams, names, tournamentName: tName(), updatedAt: Date.now() })
+    signupsRef().doc('_config').set({ categories, followups, teams, names, tournamentName: tName(), updatedAt: Date.now() }, { merge: true })   // merge keeps registrationOpen
       .catch(e => { lastCfgSig = ''; cfgFailAt = Date.now(); console.warn('Could not publish form options', e); });
   }, 1500);
+}
+
+// The Open / Closed switch for the public QR form. The flag lives in the form's settings document (registrationOpen),
+// which the public page reads; no flag means open, so everything keeps working until you close it.
+function updateQrGate() {
+  const g = $id('qrGate');
+  if (g) {
+    g.classList.toggle('open', signupOpen); g.classList.toggle('closed', !signupOpen);
+    $id('qrGateTitle').textContent = signupOpen ? 'Registration is open' : 'Registration is closed';
+    $id('qrGateSub').textContent = signupOpen ? 'Anyone who scans the QR code can sign up.' : 'The QR code is switched off. Nobody can sign up until you open registration again.';
+    const b = $id('qrGateBtn');
+    b.textContent = signupOpen ? 'Close registration' : 'Open registration';
+    b.classList.toggle('danger', signupOpen); b.classList.toggle('primary', !signupOpen);
+  }
+  const poster = $id('qrPoster'); if (poster) poster.classList.toggle('closed', !signupOpen);
+  const sub = $id('qrSub'); if (sub) sub.textContent = signupOpen ? 'Scan to register' : 'Registration is closed';
+  const note = $id('signupsClosedNote'); if (note) note.hidden = signupOpen;
+  if (typeof dashQrPill === 'function') dashQrPill();
+}
+
+function setSignupOpen(open) {
+  if (!isAdmin()) return;
+  const msg = open
+    ? 'Open registration again?\n\nAnyone who scans the QR code will be able to sign up.'
+    : 'Close registration?\n\nNobody will be able to sign up through the QR code until you open it again.';
+  if (!window.confirm(msg)) return;
+  requirePin(() => {
+    const prev = signupOpen;
+    signupOpen = open; updateQrGate();
+    if (!db || !firebaseReady) return;   // local demo mode: nothing to publish
+    signupsRef().doc('_config').set({ registrationOpen: open, registrationChangedAt: Date.now() }, { merge: true })
+      .catch(e => {
+        console.warn('Could not change the registration status', e);
+        signupOpen = prev; updateQrGate();
+        alert('Could not ' + (open ? 'open' : 'close') + ' registration. Check your connection and try again.');
+      });
+  });
 }
 
 function renderQr() {
   const pend = pendingSignups();
   const badge = $id('qrBadge');
   if (badge) { badge.textContent = pend.length; badge.hidden = pend.length === 0; }
+  updateQrGate();
   maybePublishSignupConfig();
   const wrap = $id('signupsWrap');
   if (!wrap) return;
@@ -5397,6 +5475,8 @@ function setupQrTab() {
     say('QR code ready. Test it with your phone camera before printing.', 'ok');
   };
   $id('qrGen').addEventListener('click', draw);
+  $id('qrGateBtn').addEventListener('click', () => setSignupOpen(!signupOpen));
+  updateQrGate();
   $id('qrDownload').addEventListener('click', () => {
     const c = $id('qrCanvas').querySelector('canvas');
     if (!c) return;
@@ -6931,7 +7011,7 @@ function setupStatsTab() {
 
 // ---------------- Which version is this? ----------------
 // The page shows its own version at the bottom, and quietly checks the website for a newer one (cached copies are common on phones).
-const APP_BUILD = 2026121505;   // YYYYMMDD + two digits
+const APP_BUILD = 2026121506;   // YYYYMMDD + two digits
 const buildLabel = b => { const t = String(b); return t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6, 8) + ' #' + parseInt(t.slice(8), 10); };
 async function checkForNewVersion() {
   if (location.protocol === 'file:') return;
