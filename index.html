@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026121503">
+<meta name="app-build" content="2026121505">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Anand APL 2026 - Tournament Registration</title>
 <meta name="theme-color" content="#1A2257">
@@ -530,6 +530,86 @@
   .tstat { padding:14px 8px; text-align:center; background:var(--card); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow-sm); }
   .tstat b { display:block; font-family:var(--display); font-size:26px; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; }
   .tstat span { font-size:12px; font-weight:600; color:var(--muted); }
+  /* ---------- Dashboard ---------- */
+  .dash-head { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:16px; }
+  .dash-head h2 { margin:0; font-family:var(--display); font-size:26px; font-weight:800; letter-spacing:-.02em; }
+  .dash-head .dmeta { margin-top:4px; font-size:13px; color:var(--muted); }
+  .dash-kpis { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin-bottom:16px; }
+  .dkpi { position:relative; padding:16px 16px 14px 21px; background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm); box-shadow:var(--shadow-sm); overflow:hidden; }
+  .dkpi::before { content:""; position:absolute; left:0; top:0; bottom:0; width:5px; background:var(--dk, var(--border-strong)); }
+  .dkpi .dk-label { font-size:12.5px; font-weight:600; color:var(--muted); }
+  .dkpi .dk-value { margin-top:4px; font-family:var(--display); font-size:30px; font-weight:800; line-height:1.05; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  .dkpi .dk-sub { margin-top:5px; font-size:12px; color:var(--muted); }
+  .dkpi.hero { background:linear-gradient(135deg,#1A2257 0%,#29357A 55%,#4A33A8 100%); border-color:transparent; color:#fff; }
+  .dkpi.hero::before { background:var(--brand-grad); width:100%; height:4px; bottom:auto; }
+  .dkpi.hero .dk-label, .dkpi.hero .dk-sub { color:rgba(255,255,255,.75); }
+  .dash-grid { display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); gap:16px; }
+  .dash-card { grid-column:span 6; min-width:0; padding:20px; background:var(--card); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow-sm); }
+  .dash-card.s4 { grid-column:span 4; } .dash-card.s8 { grid-column:span 8; } .dash-card.s12 { grid-column:span 12; }
+  .dash-card h3 { margin:0; font-size:16px; font-weight:700; }
+  .dash-card .dc-sub { margin:3px 0 14px; font-size:12.5px; color:var(--muted); line-height:1.5; }
+  .dash-card .dc-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+  .dash-link { flex:none; padding:4px 10px; font:inherit; font-size:12px; font-weight:700; color:var(--link); background:transparent; border:1px solid var(--border); border-radius:999px; cursor:pointer; }
+  .dash-link:hover { background:var(--row-hover); }
+  .dash-empty { padding:18px 10px; text-align:center; font-size:13px; color:var(--muted); }
+  .dprog { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+  .ddonut { flex:none; width:136px; height:136px; }
+  .dd-pct { font-family:var(--display); font-size:26px; font-weight:800; fill:var(--text); }
+  .dd-lab { font-size:11px; fill:var(--muted); }
+  .dkey { display:flex; flex-direction:column; gap:8px; font-size:13px; min-width:120px; flex:1; }
+  .dkey div { display:flex; align-items:center; gap:8px; }
+  .dkey i { width:10px; height:10px; border-radius:50%; background:var(--kc); flex:none; }
+  .dkey b { margin-left:auto; font-variant-numeric:tabular-nums; }
+  .dtarget { margin-top:16px; padding-top:14px; border-top:1px solid var(--border); font-size:12.5px; color:var(--muted); }
+  .dtarget .dbar-track { margin-top:7px; }
+  .dtarget strong { color:var(--text); }
+  .dbar-row { display:grid; grid-template-columns:minmax(70px, 168px) 1fr auto; align-items:center; gap:10px; margin:9px 0; font-size:13px; }
+  .dbar-name { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dbar-track { display:flex; height:12px; border-radius:999px; background:var(--track); overflow:hidden; }
+  .dbar-fill { height:100%; border-radius:999px; background:var(--dc, var(--blue-b)); transition:width .4s; }
+  .dbar-val { min-width:56px; text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+  .dbar-val small { font-weight:600; color:var(--muted); }
+  .dbar-val .pend { color:var(--amber); } .dbar-val .done { color:var(--green); }
+  .dcols { display:flex; align-items:flex-end; justify-content:space-between; gap:6px; height:176px; }
+  .dcol { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px; }
+  .dcol-val { font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .dcol-bar { width:100%; max-width:36px; border-radius:8px 8px 3px 3px; background:var(--dcg, linear-gradient(180deg,#4C6FE0,#2B3C9E)); transition:height .4s; }
+  .dcol.zero .dcol-val { color:var(--muted); font-weight:600; } .dcol.zero .dcol-bar { opacity:.28; }
+  .dcol-lab { font-size:10.5px; color:var(--muted); white-space:nowrap; }
+  .dcol-lab .ls { display:none; }
+  @media (max-width:640px) { .dcol-lab .lf { display:none; } .dcol-lab .ls { display:inline; } .dcol-lab { font-size:10px; } }
+  .dlegend { display:flex; flex-wrap:wrap; gap:6px 14px; margin:0 0 14px; font-size:12px; color:var(--muted); }
+  .dlegend span { display:inline-flex; align-items:center; gap:6px; }
+  .dlegend i { width:10px; height:10px; border-radius:3px; background:var(--lc); }
+  .dteams { display:grid; grid-template-columns:repeat(auto-fill, minmax(224px, 1fr)); gap:10px; }
+  .dteam { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--card-2); border:1px solid var(--border); border-radius:14px; }
+  .dteam-badge { flex:none; width:40px; height:40px; display:flex; align-items:center; justify-content:center; border-radius:12px; background:var(--primary-grad); color:#fff; font-family:var(--display); font-size:13px; font-weight:800; overflow:hidden; }
+  .dteam-badge.has-logo { background:#fff; border:1px solid var(--border); }
+  .dteam-badge img { display:block; width:100%; height:100%; object-fit:contain; padding:3px; box-sizing:border-box; }
+  .dteam-main { flex:1; min-width:0; }
+  .dteam-name { font-size:13.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dteam-mix { display:flex; height:6px; margin-top:7px; border-radius:999px; overflow:hidden; background:var(--track); }
+  .dteam-mix i { display:block; height:100%; background:var(--mc); }
+  .dteam-n { font-family:var(--display); font-size:19px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .dteam-n small { display:block; font-family:var(--sans); font-size:10.5px; font-weight:600; color:var(--muted); text-align:right; }
+  .dteams-note { margin:12px 0 0; font-size:12.5px; color:var(--muted); }
+  .dattn { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+  .dattn button { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; font:inherit; font-size:13px; text-align:left; color:var(--text); background:var(--card-2); border:1px solid var(--border); border-radius:12px; cursor:pointer; }
+  .dattn button:hover { background:var(--row-hover); }
+  .dattn .n { flex:none; min-width:30px; padding:2px 9px; text-align:center; font-family:var(--display); font-size:15px; font-weight:800; border-radius:999px; background:var(--amber-bg); color:var(--amber); }
+  .dattn .n.ok { background:var(--green-bg); color:var(--green); }
+  .dlist { list-style:none; margin:0; padding:0; }
+  .dlist li { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); font-size:13px; }
+  .dlist li:last-child { border-bottom:0; padding-bottom:0; }
+  .dlist .l-main { min-width:0; }
+  .dlist .l-name { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dlist .l-sub { font-size:12px; color:var(--muted); }
+  .dlist .l-val { flex:none; font-weight:700; font-variant-numeric:tabular-nums; }
+  .dstat-cols { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:20px; margin-top:16px; }
+  .dstat-cols h4 { margin:0 0 4px; font-size:13px; font-weight:700; color:var(--muted); }
+  @media (max-width:1000px) { .dash-card, .dash-card.s4, .dash-card.s8 { grid-column:span 12; } }
+  @media (max-width:760px) { .dash-kpis { grid-template-columns:repeat(2, minmax(0, 1fr)); } .dstat-cols { grid-template-columns:1fr; } }
+  @media (max-width:640px) { .dash-head h2 { font-size:22px; } .dash-card { padding:16px; } .dkpi .dk-value { font-size:26px; } .dbar-row { grid-template-columns:minmax(60px, 106px) 1fr auto; } }
   .tleaders { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
   .lead-card { position:relative; padding:18px 16px 10px; background:var(--card); border:1px solid var(--border); border-radius:20px; box-shadow:var(--shadow-sm); overflow:hidden; }
   .lead-card::before { content:""; position:absolute; top:0; left:0; right:0; height:4px; }
@@ -618,6 +698,8 @@
   .teams-toolbar-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   /* The Teams page is wider than the other tabs so four tables fit in one row. */
   #panel-teams { width:auto; margin-left:0; }
+  #panel-dashboard { width:auto; margin-left:0; }
+  @media (min-width:1024px) { #panel-dashboard { --tw:min(1400px, calc(100vw - var(--nav-w, 0px) - 64px)); width:var(--tw); margin-left:calc(50% - var(--tw) / 2); } }
   @media (min-width:1024px) { #panel-teams { --tw:min(1560px, calc(100vw - var(--nav-w, 0px) - 64px)); width:var(--tw); margin-left:calc(50% - var(--tw) / 2); } }
   #teamsStats:empty { display:none; }
   #teamsWrap { display:grid; grid-template-columns:minmax(0, 1fr); gap:20px; align-items:start; }
@@ -1034,6 +1116,10 @@
 <nav class="tabs" aria-label="Main">
   <div class="inner" id="navInner">
     <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navInner"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span class="nav-text">Collapse menu</span><kbd class="nav-kbd" aria-hidden="true">[</kbd></button>
+    <div class="nav-group" role="group" aria-labelledby="navGD">
+      <div class="nav-label" id="navGD"><span>Overview</span></div>
+      <button class="tab-btn" data-tab="dashboard"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="nav-text">Dashboard</span></button>
+    </div>
     <div class="nav-group" role="group" aria-labelledby="navG0">
       <div class="nav-label" id="navG0"><span>Registration</span></div>
       <button class="tab-btn active" data-tab="register"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span class="nav-text">Register</span></button>
@@ -1329,6 +1415,13 @@
     </div>
     </div>
     <div id="statsPlayerView" hidden></div>
+  </section>
+
+  <section class="panel" id="panel-dashboard">
+    <div class="dash-head">
+      <div><h2>Dashboard</h2><div class="dmeta" id="dashMeta"></div></div>
+    </div>
+    <div id="dashBody"></div>
   </section>
 
   <section class="panel" id="panel-data">
@@ -2361,6 +2454,250 @@ function renderLog() {
   </tbody></table>`;
 }
 
+// ---------------- Dashboard ----------------
+// One page that sums up everything: registrations, categories, followups, teams (with logos), T-shirts, recent activity
+// and, when stats have been imported, the match stats. It only reads data, and is redrawn by renderAll().
+const DASH_CAT_COLOR = { mentor: 'var(--c-mentor-a)', captain: 'var(--c-captain-a)', platinum: 'var(--c-platinum-a)', gold: 'var(--c-gold-a)', silver: 'var(--c-silver-a)', new: 'var(--cyan)' };
+const DASH_CAT_ORDER = ['mentor', 'captain', 'platinum', 'gold', 'silver', 'new'];
+const DASH_EXTRA_COLORS = ['var(--pink)', 'var(--blue-b)', '#34D399', '#8B5CF6', 'var(--orange)', '#14B8A6'];
+const DASH_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DASH_NO_CAT = 'No category';
+
+const dashPct = (n, d) => d > 0 ? Math.round(n / d * 1000) / 10 : 0;
+const dashDayKey = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+
+// "15-Dec-2026 14:05:09" -> Date (null when the text is not in that format)
+function dashParseTs(s) {
+  const m = /^(\d{1,2})-([A-Za-z]{3})-(\d{4})[ ,]+(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(String(s || '').trim());
+  if (!m) return null;
+  const mo = DASH_MONTHS.findIndex(x => x.toLowerCase() === m[2].toLowerCase());
+  return mo < 0 ? null : new Date(+m[3], mo, +m[1], +m[4], +m[5], +(m[6] || 0));
+}
+const dashShortTime = (raw) => {
+  const d = dashParseTs(raw);
+  return d ? `${d.getDate()} ${DASH_MONTHS[d.getMonth()]}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : String(raw || '');
+};
+
+// One colour per category, the same on every chart.
+function dashCategoryColors(names) {
+  const map = {}; let extra = 0;
+  names.forEach(n => {
+    const k = n.toLowerCase();
+    map[n] = n === DASH_NO_CAT ? 'var(--border-strong)' : (DASH_CAT_COLOR[k] || DASH_EXTRA_COLORS[extra++ % DASH_EXTRA_COLORS.length]);
+  });
+  return map;
+}
+function dashCategoryOrder(names) {
+  const rank = n => { const i = DASH_CAT_ORDER.indexOf(n.toLowerCase()); return n === DASH_NO_CAT ? 999 : (i < 0 ? 100 : i); };
+  return names.slice().sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+}
+
+function dashDonut(pct) {
+  const r = 52, c = 2 * Math.PI * r, on = Math.max(0, Math.min(100, pct)) / 100 * c;
+  const arc = on > 0 ? `<circle cx="70" cy="70" r="${r}" fill="none" style="stroke:var(--green)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${on.toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 70 70)"/>` : '';
+  return `<svg class="ddonut" viewBox="0 0 140 140" role="img" aria-label="${pct}% registered"><circle cx="70" cy="70" r="${r}" fill="none" style="stroke:var(--track)" stroke-width="16"/>${arc}<text x="70" y="69" text-anchor="middle" class="dd-pct">${pct}%</text><text x="70" y="88" text-anchor="middle" class="dd-lab">registered</text></svg>`;
+}
+
+function dashColumns(items, gradient) {
+  const max = Math.max(1, ...items.map(i => i.value));
+  return `<div class="dcols"${gradient ? ` style="--dcg:${gradient}"` : ''}>` + items.map(i => {
+    const h = i.value > 0 ? Math.max(8, Math.round(i.value / max * 112)) : 3;
+    return `<div class="dcol${i.value ? '' : ' zero'}"><span class="dcol-val">${i.value}</span><div class="dcol-bar" style="height:${h}px"></div><span class="dcol-lab">${i.short ? `<span class="lf">${escapeHtml(i.label)}</span><span class="ls">${escapeHtml(i.short)}</span>` : escapeHtml(i.label)}</span></div>`;
+  }).join('') + '</div>';
+}
+
+function dashCard(cls, title, sub, body, link) {
+  const btn = link ? `<button type="button" class="dash-link" data-goto="${link.tab}">${escapeHtml(link.label)}</button>` : '';
+  return `<div class="dash-card ${cls}"><div class="dc-head"><div><h3>${escapeHtml(title)}</h3>${sub ? `<p class="dc-sub">${sub}</p>` : '<p class="dc-sub"></p>'}</div>${btn}</div>${body}</div>`;
+}
+
+function dashHtml() {
+  const all = participants;
+  const reg = all.filter(p => p.status === REGISTERED);
+  const total = all.length, registered = reg.length, pending = total - registered;
+  const pct = dashPct(registered, total);
+  if (!total) return '<div class="empty-state">No players yet. Add or import players and the dashboard will fill in.</div>';
+
+  const groups = buildTeamGroups();
+  const teams = groups.teams;
+  const reserved = groups.unassigned.filter(p => p.status === REGISTERED);
+  const inTeams = teams.reduce((n, t) => n + t.players.length, 0);
+  const catOf = p => (p.category || '').trim() || DASH_NO_CAT;
+
+  // ---- registrations per day / latest registrations, from the registration log
+  const perDay = new Map(), latest = [];
+  log.forEach(l => {
+    if (l.newStatus !== REGISTERED || l.prevStatus === REGISTERED) return;
+    const d = dashParseTs(l.timestamp);
+    if (d) perDay.set(dashDayKey(d), (perDay.get(dashDayKey(d)) || 0) + 1);
+    latest.push(l);
+  });
+  const today = perDay.get(dashDayKey(new Date())) || 0;
+
+  // ---- categories (registered players) – one colour map shared by the category chart and the team bars
+  const catCount = new Map();
+  reg.forEach(p => catCount.set(catOf(p), (catCount.get(catOf(p)) || 0) + 1));
+  teams.forEach(t => t.players.forEach(p => { if (!catCount.has(catOf(p))) catCount.set(catOf(p), 0); }));
+  const catNames = dashCategoryOrder(Array.from(catCount.keys()));
+  const catColor = dashCategoryColors(catNames);
+
+  // ---- KPI cards
+  const remaining = Math.max(0, targetCount - registered);
+  const kpi = (label, value, sub, color, hero) => `<div class="dkpi${hero ? ' hero' : ''}"${color ? ` style="--dk:${color}"` : ''}><div class="dk-label">${label}</div><div class="dk-value">${value}</div><div class="dk-sub">${sub}</div></div>`;
+  const kpis = '<div class="dash-kpis">'
+    + kpi('Total players', total, 'on the list', 'linear-gradient(180deg,#4C6FE0,#2B3C9E)')
+    + kpi('Registered', registered, today ? `+${today} today` : `${pct}% of players`, 'linear-gradient(180deg,#34D399,#0E8F5F)')
+    + kpi('Pending', pending, pending ? 'yet to register' : 'everyone is in', 'linear-gradient(180deg,#FFB547,#F86818)')
+    + kpi('Registration', pct + '%', `${registered} of ${total}`, '', true)
+    + kpi('Teams', teams.length, teams.length ? `${inTeams} players placed` : 'none formed yet', 'linear-gradient(180deg,#8B5CF6,#6B3FD0)')
+    + kpi('Reserved', reserved.length, 'registered, no team', 'linear-gradient(180deg,#3CC8DC,#2B8FA0)')
+    + kpi('Target', targetCount > 0 ? `${registered}/${targetCount}` : '\u2013', targetCount > 0 ? (remaining ? `${remaining} to go` : 'target reached') : 'not set', 'linear-gradient(180deg,#E8348C,#B21E68)')
+    + kpi('Categories', catNames.filter(n => n !== DASH_NO_CAT && catCount.get(n) > 0).length, 'in use', 'linear-gradient(180deg,#F5B21E,#946000)')
+    + '</div>';
+
+  // ---- registration progress
+  const tpct = targetCount > 0 ? Math.min(100, dashPct(registered, targetCount)) : 0;
+  const progress = dashCard('s4', 'Registration progress', 'Registered players out of everyone on the list.',
+    `<div class="dprog">${dashDonut(pct)}<div class="dkey"><div style="--kc:var(--green)"><i></i>Registered<b>${registered}</b></div><div style="--kc:var(--track)"><i></i>Pending<b>${pending}</b></div><div style="--kc:var(--blue-b)"><i></i>Total<b>${total}</b></div></div></div>`
+    + (targetCount > 0 ? `<div class="dtarget"><strong>${registered}</strong> of <strong>${targetCount}</strong> towards the target${remaining ? ` &middot; ${remaining} to go` : ' &middot; reached'}<div class="dbar-track"><div class="dbar-fill" style="width:${tpct}%;--dc:${remaining ? 'var(--blue-b)' : 'var(--green)'}"></div></div></div>` : ''));
+
+  // ---- registrations per day (last 14 days up to the latest registration)
+  let daily;
+  if (!perDay.size) {
+    daily = dashCard('s8', 'Registrations per day', 'Built from the registration log.', '<div class="dash-empty">No registrations have been logged yet.</div>');
+  } else {
+    const days = Array.from(perDay.keys()).map(k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); }).sort((a, b) => a - b);
+    const end = days[days.length - 1], span = Math.min(14, Math.round((end - days[0]) / 86400000) + 1);
+    const items = [];
+    for (let i = span - 1; i >= 0; i--) {
+      const d = new Date(end.getFullYear(), end.getMonth(), end.getDate() - i);
+      const lab = `${d.getDate()} ${DASH_MONTHS[d.getMonth()]}`;
+      items.push({ label: lab, short: (i === span - 1 || d.getDate() === 1) ? lab : String(d.getDate()), value: perDay.get(dashDayKey(d)) || 0 });
+    }
+    const sum = items.reduce((n, i) => n + i.value, 0), best = items.reduce((b, i) => i.value > b.value ? i : b, items[0]);
+    daily = dashCard('s8', 'Registrations per day', `${sum} registration${sum === 1 ? '' : 's'} in the last ${span} day${span === 1 ? '' : 's'} with activity &middot; busiest day: ${escapeHtml(best.label)} (${best.value})`, dashColumns(items));
+  }
+
+  // ---- categories
+  const maxCat = Math.max(1, ...catNames.map(n => catCount.get(n)));
+  const catRows = catNames.filter(n => catCount.get(n) > 0).map(n => {
+    const v = catCount.get(n);
+    return `<div class="dbar-row"><span class="dbar-name" title="${escapeHtml(n)}">${escapeHtml(n)}</span><div class="dbar-track"><div class="dbar-fill" style="width:${Math.round(v / maxCat * 100)}%;--dc:${catColor[n]}"></div></div><span class="dbar-val">${v} <small>${dashPct(v, registered)}%</small></span></div>`;
+  }).join('');
+  const categories = dashCard('s6', 'Categories', 'Registered players by category.', catRows || '<div class="dash-empty">No registered players yet.</div>', { tab: 'category', label: 'Open' });
+
+  // ---- followups
+  const fRows = buildGroupReport('followup').slice().sort((a, b) => b.pending - a.pending || b.total - a.total || a.name.localeCompare(b.name));
+  const followups = dashCard('s6', 'Followup progress', 'Who still has players to chase (most pending first).',
+    fRows.map(r => {
+      const label = r.name === '(blank)' ? 'No followup assigned' : r.name;
+      return `<div class="dbar-row"><span class="dbar-name" title="${escapeHtml(label)}">${escapeHtml(label)}</span><div class="dbar-track"><div class="dbar-fill" style="width:${r.pct}%;--dc:var(--green)"></div></div><span class="dbar-val">${r.pending ? `<span class="pend">${r.pending} left</span>` : '<span class="done">done</span>'} <small>${r.registered}/${r.total}</small></span></div>`;
+    }).join('') || '<div class="dash-empty">No followup data.</div>', { tab: 'followup', label: 'Open' });
+
+  // ---- teams
+  const legend = catNames.filter(n => teams.some(t => t.players.some(p => catOf(p) === n)))
+    .map(n => `<span style="--lc:${catColor[n]}"><i></i>${escapeHtml(n)}</span>`).join('');
+  let teamsBody;
+  if (!teams.length) {
+    teamsBody = '<div class="dash-empty">No teams have been formed yet.</div>';
+  } else {
+    const sizes = teams.map(t => t.players.length), max = Math.max(...sizes), min = Math.min(...sizes);
+    const big = teams.find(t => t.players.length === max), small = teams.find(t => t.players.length === min);
+    teamsBody = (legend ? `<div class="dlegend">${legend}</div>` : '')
+      + '<div class="dteams">' + teams.map(t => {
+        const logo = teamLogoFor(t.name);
+        const mix = new Map(); t.players.forEach(p => mix.set(catOf(p), (mix.get(catOf(p)) || 0) + 1));
+        const bar = dashCategoryOrder(Array.from(mix.keys())).map(n => `<i style="width:${mix.get(n) / t.players.length * 100}%;--mc:${catColor[n]}" title="${escapeHtml(n)}: ${mix.get(n)}"></i>`).join('');
+        return `<div class="dteam"><div class="dteam-badge${logo ? ' has-logo' : ''}">${logo ? `<img src="${logo}" alt="">` : escapeHtml(teamInitials(t.name))}</div>`
+          + `<div class="dteam-main"><div class="dteam-name" title="${escapeHtml(t.name)}">${escapeHtml(t.name)}</div><div class="dteam-mix">${bar}</div></div>`
+          + `<div class="dteam-n">${t.players.length}<small>players</small></div></div>`;
+      }).join('') + '</div>'
+      + `<p class="dteams-note">${teams.length} team${teams.length === 1 ? '' : 's'} &middot; ${inTeams} players placed${teams.length > 1 ? ` &middot; largest: ${escapeHtml(big.name)} (${max}) &middot; smallest: ${escapeHtml(small.name)} (${min})` : ''}${reserved.length ? ` &middot; ${reserved.length} reserved` : ''}</p>`;
+  }
+  const teamsCard = dashCard('s8', 'Teams', 'Players per team; the coloured bar shows each team\u2019s category mix.', teamsBody, { tab: 'teams', label: 'Open' });
+
+  // ---- needs attention
+  const noShirt = reg.filter(p => !normalizeTshirt(p.tshirt)).length;
+  const noCat = reg.filter(p => !(p.category || '').trim()).length;
+  const noFollow = all.filter(p => !(p.followup || '').trim()).length;
+  const admin = isAdmin();
+  const attn = [
+    ['Players yet to register', pending, 'pending'],
+    ['Registered players not in a team', reserved.length, 'teams'],
+    ['Registered players without a T-shirt size', noShirt, 'registered'],
+    ['Registered players without a category', noCat, admin ? 'records' : 'registered'],
+    ['Players without a followup person', noFollow, admin ? 'records' : 'followup']
+  ];
+  const attention = dashCard('s4', 'Needs attention', 'Tap a line to open the list.',
+    '<ul class="dattn">' + attn.map(a => `<li><button type="button" data-goto="${a[2]}"><span>${a[0]}</span><span class="n${a[1] ? '' : ' ok'}">${a[1]}</span></button></li>`).join('') + '</ul>');
+
+  // ---- T-shirt sizes (registered players)
+  const sizeCount = new Map();
+  reg.forEach(p => { const t = normalizeTshirt(p.tshirt); if (t) sizeCount.set(t, (sizeCount.get(t) || 0) + 1); });
+  const sizeNames = TSHIRT_SIZES.concat(Array.from(sizeCount.keys()).filter(k => !TSHIRT_SIZES.includes(k)).sort());
+  const shirtItems = sizeNames.map(n => ({ label: n, value: sizeCount.get(n) || 0 }));
+  if (noShirt) shirtItems.push({ label: 'Not set', value: noShirt });
+  const refs = new Map();
+  reg.forEach(p => { const r = (p.reference || '').trim(); if (r) refs.set(r, (refs.get(r) || 0) + 1); });
+  const refList = Array.from(refs.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 6);
+  const cls3 = refList.length ? 's4' : 's6';
+  const shirts = dashCard(cls3, 'T-shirt sizes', `${registered - noShirt} of ${registered} registered players have a size.`, dashColumns(shirtItems, 'linear-gradient(180deg,#FFB547,#F86818)'), { tab: 'registered', label: 'Open' });
+
+  // ---- latest registrations
+  const lastFew = latest.slice(-6).reverse();
+  const latestCard = dashCard(cls3, 'Latest registrations', 'Most recent first.',
+    lastFew.length ? '<ul class="dlist">' + lastFew.map(l => `<li><div class="l-main"><div class="l-name">${escapeHtml(l.fullName)}</div><div class="l-sub">${escapeHtml(l.category || 'No category')}</div></div><span class="l-sub">${escapeHtml(dashShortTime(l.timestamp))}</span></li>`).join('') + '</ul>'
+      : '<div class="dash-empty">No registrations logged yet.</div>');
+
+  const refsCard = refList.length ? dashCard('s4', 'Brought by', 'Registered players by who referred them.',
+    '<ul class="dlist">' + refList.map(([n, c]) => `<li><div class="l-main"><div class="l-name">${escapeHtml(n)}</div></div><span class="l-val">${c}</span></li>`).join('') + '</ul>') : '';
+
+  // ---- match stats (only when an Excel file has been imported on the Stats tab)
+  let stats = '';
+  if (typeof statsData !== 'undefined' && statsData && statsData.rows && statsData.rows.length) {
+    const tournaments = statsTournaments();
+    const tn = tournaments.includes(statsTournament) ? statsTournament : tournaments[0];
+    const rows = statsData.rows.filter(r => r.tournament === tn), st = statsTeamTotals(rows);
+    const sum = k => rows.reduce((n, r) => n + r[k], 0);
+    const tile = (n, l) => `<div class="tstat"><b>${n}</b><span>${l}</span></div>`;
+    const bat = statsTopBatters(rows).slice(0, 3), bowl = statsTopBowlers(rows).slice(0, 3);
+    const list = (arr, key, unit) => arr.length ? '<ul class="dlist">' + arr.map(r => `<li><div class="l-main"><div class="l-name">${escapeHtml(r.name)}</div><div class="l-sub">${escapeHtml(r.team)}</div></div><span class="l-val">${r[key]} ${unit}</span></li>`).join('') + '</ul>' : '<div class="dash-empty">Nothing yet.</div>';
+    stats = dashCard('s12', 'Match stats' + (tn ? ' \u00b7 ' + tn : ''), 'From the Excel file imported on the Stats tab.',
+      `<div class="tgrid">${tile(rows.length, 'Players')}${tile(st.length, 'Teams')}${tile(sum('runs'), 'Runs')}${tile(sum('wickets'), 'Wickets')}${tile(sum('fours'), 'Fours')}${tile(sum('sixes'), 'Sixes')}</div>`
+      + `<div class="dstat-cols"><div><h4>Top run scorers</h4>${list(bat, 'runs', 'runs')}</div><div><h4>Top wicket takers</h4>${list(bowl, 'wickets', 'wkts')}</div></div>`, { tab: 'stats', label: 'Open Stats' });
+  } else {
+    stats = dashCard('s12', 'Match stats', 'Runs, wickets and leaders appear here once a stats Excel file is imported.', `<div class="dash-empty">No stats imported yet.${isAdmin() ? '' : ''}</div>`, { tab: 'stats', label: 'Open Stats' });
+  }
+
+  return kpis + '<div class="dash-grid">' + progress + daily + categories + followups + teamsCard + attention + shirts + latestCard + refsCard + stats + '</div>';
+}
+
+function renderDashboard() {
+  const wrap = document.getElementById('dashBody');
+  if (!wrap) return;
+  try {
+    wrap.innerHTML = dashHtml();
+    const meta = document.getElementById('dashMeta');
+    if (meta) meta.textContent = tName() + ' \u00b7 updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  } catch (e) {
+    console.error('Dashboard failed', e);
+    wrap.innerHTML = '<div class="empty-state">The dashboard could not be drawn. Please refresh the page.</div>';
+  }
+}
+
+function setupDashboard() {
+  const body = document.getElementById('dashBody');
+  if (!body) return;
+  body.addEventListener('click', e => {
+    const b = e.target.closest('[data-goto]');
+    if (!b) return;
+    const tab = document.querySelector('.tab-btn[data-tab="' + b.dataset.goto + '"]');
+    if (tab) { tab.click(); window.scrollTo({ top: 0 }); }
+  });
+  const tabBtn = document.querySelector('.tab-btn[data-tab="dashboard"]');
+  if (tabBtn) tabBtn.addEventListener('click', renderDashboard);
+}
+
 function renderAll() {
   renderStats();
   renderRegisteredList();
@@ -2369,6 +2706,7 @@ function renderAll() {
   renderRegisterFollowupSummary();
   renderCategoryReport();
   renderTeams();
+  renderDashboard();
   renderOverallSummary();
   renderLog();
   populateCategoryDatalist();
@@ -6486,6 +6824,7 @@ function closeStatsPlayer() {
   statsPlayerId = null; renderTournamentStats(); window.scrollTo({ top: statsScrollY });
 }
 function renderTournamentStats() {
+  try { renderDashboard(); } catch (e) { /* the dashboard must never block the Stats tab */ }
   const body = $id('statsBody'), empty = $id('statsEmpty'); if (!body) return;
   const pv = $id('statsPlayerView'), main = $id('statsMain');
   if (statsPlayerId != null && statsData) {
@@ -6592,7 +6931,7 @@ function setupStatsTab() {
 
 // ---------------- Which version is this? ----------------
 // The page shows its own version at the bottom, and quietly checks the website for a newer one (cached copies are common on phones).
-const APP_BUILD = 2026121503;   // YYYYMMDD + two digits
+const APP_BUILD = 2026121505;   // YYYYMMDD + two digits
 const buildLabel = b => { const t = String(b); return t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6, 8) + ' #' + parseInt(t.slice(8), 10); };
 async function checkForNewVersion() {
   if (location.protocol === 'file:') return;
@@ -6619,6 +6958,7 @@ async function init() {
   await loadState();
   enforceCategoryStatusInvariant();
   setupTabs();
+  setupDashboard();
   applyRole();
   setupAccessUi();
   setupStatsTab();
