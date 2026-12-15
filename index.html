@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026121502">
+<meta name="app-build" content="2026121503">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Anand APL 2026 - Tournament Registration</title>
 <meta name="theme-color" content="#1A2257">
@@ -1725,7 +1725,33 @@ async function saveTeamLogoChanges(changes) {
   }
 }
 
-// Reads a picture the user picked, fits it inside a small square (nothing is cropped) and returns a PNG data URL.
+// Cuts away the empty margin (transparent or plain white) around a logo so it fills its box. Returns the same canvas
+// when there is nothing to cut, or when the result would look suspicious (a tiny speck on a big picture).
+function trimLogoCanvas(src) {
+  const w = src.width, h = src.height;
+  if (!w || !h) return src;
+  let data;
+  try { data = src.getContext('2d').getImageData(0, 0, w, h).data; } catch (e) { return src; }
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (data[i + 3] < 20 || (data[i] > 246 && data[i + 1] > 246 && data[i + 2] > 246)) continue;   // background
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+  }
+  if (x1 < 0) return src;
+  const pad = Math.round(Math.max(w, h) * 0.02);
+  x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(w - 1, x1 + pad); y1 = Math.min(h - 1, y1 + pad);
+  const cw = x1 - x0 + 1, ch = y1 - y0 + 1;
+  if (cw * ch < w * h * 0.12 || (cw === w && ch === h)) return src;
+  const out = document.createElement('canvas'); out.width = cw; out.height = ch;
+  out.getContext('2d').drawImage(src, x0, y0, cw, ch, 0, 0, cw, ch);
+  return out;
+}
+
+// Reads a picture the user picked, trims its empty margins, keeps its proportions and returns a PNG data URL
+// (longest side up to 256 px, shrunk further only if the file would get big).
 function readTeamLogoFile(file) {
   return new Promise((resolve, reject) => {
     if (!file || !/^image\//.test(file.type || '')) { reject(new Error('Please choose a picture (JPG, PNG, WebP, ...).')); return; }
@@ -1736,13 +1762,19 @@ function readTeamLogoFile(file) {
       try {
         const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
         if (!w || !h) throw new Error('empty image');
+        const k0 = Math.min(1, 512 / Math.max(w, h));            // work on a moderate copy of big photos
+        const base = document.createElement('canvas');
+        base.width = Math.max(1, Math.round(w * k0)); base.height = Math.max(1, Math.round(h * k0));
+        const bctx = base.getContext('2d'); bctx.imageSmoothingQuality = 'high';
+        bctx.drawImage(img, 0, 0, base.width, base.height);
+        const trimmed = trimLogoCanvas(base);
         let out = '';
-        for (const size of [160, 128, 96, 64]) {
-          const c = document.createElement('canvas'); c.width = c.height = size;
-          const ctx = c.getContext('2d');
-          const k = Math.min(size / w, size / h), dw = w * k, dh = h * k;
-          ctx.imageSmoothingQuality = 'high';
-          ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
+        for (const size of [256, 192, 160, 128, 96, 64]) {
+          const k = Math.min(1, size / Math.max(trimmed.width, trimmed.height));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(trimmed.width * k)); c.height = Math.max(1, Math.round(trimmed.height * k));
+          const ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(trimmed, 0, 0, c.width, c.height);
           out = c.toDataURL('image/png');
           if (out.length <= 50000) break;      // keep each logo small
         }
@@ -1752,6 +1784,29 @@ function readTeamLogoFile(file) {
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Couldn't read that picture. Try a JPG or PNG.")); };
     img.src = url;
+  });
+}
+
+// For the PDF: the logo trimmed to what is visible, plus its real size, so wide logos get a wide box.
+// Works on logos that were uploaded earlier too. Results are cached per picture.
+const pdfLogoCache = new Map();   // data URL -> { url, w, h }
+function pdfLogoMeta(dataUrl) {
+  if (pdfLogoCache.has(dataUrl)) return Promise.resolve(pdfLogoCache.get(dataUrl));
+  return new Promise(resolve => {
+    const img = new Image();
+    const done = meta => { if (meta) pdfLogoCache.set(dataUrl, meta); resolve(meta || null); };
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        if (!w || !h) return done(null);
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        const t = trimLogoCanvas(c);
+        done(t === c ? { url: dataUrl, w, h } : { url: t.toDataURL('image/png'), w: t.width, h: t.height });
+      } catch (e) { done(null); }
+    };
+    img.onerror = () => done(null);
+    img.src = dataUrl;
   });
 }
 
@@ -5242,7 +5297,7 @@ function drawPdfBrandStrip(doc, x, y, w, h) {
   const seg = w / PDF_BRAND.length;
   PDF_BRAND.forEach((c, i) => { doc.setFillColor(...c); doc.rect(x + seg * i, y, seg + 0.5, h, 'F'); });
 }
-const TEAM_PDF = { mx: 40, topY: 62, bottomMargin: 30, headH: 36, stripH: 3, gap: 6, blockGap: 16 };
+const TEAM_PDF = { mx: 40, topY: 62, bottomMargin: 30, headH: 48, stripH: 3, gap: 6, blockGap: 16 };
 
 function layoutTeamPdfChips(doc, team, maxW) {
   doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5);
@@ -5293,23 +5348,33 @@ function drawTeamPdfBlockHead(doc, team, y, chips, contentW) {
 
   doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
   const bw = doc.getTextWidth(count) + 18;
-  doc.setFillColor(248, 104, 24); doc.roundedRect(mx + contentW - 12 - bw, y + 9, bw, 18, 9, 9, 'F');
-  doc.setTextColor(255, 255, 255); doc.text(count, mx + contentW - 12 - bw / 2, y + 21, { align: 'center' });
+  doc.setFillColor(248, 104, 24); doc.roundedRect(mx + contentW - 12 - bw, y + (headH - 18) / 2, bw, 18, 9, 9, 'F');
+  doc.setTextColor(255, 255, 255); doc.text(count, mx + contentW - 12 - bw / 2, y + headH / 2 + 3.5, { align: 'center' });
 
-  const logo = team.reserve ? '' : teamLogoFor(team.name);
-  let nameX = mx + 12;
-  if (logo) {
+  // team logo: a white rounded plate, as tall as the header allows; wide logos get a wider plate
+  const raw = team.reserve ? '' : teamLogoFor(team.name);
+  let nameX = mx + 14;
+  if (raw) {
     try {
-      doc.setFillColor(255, 255, 255); doc.roundedRect(mx + 8, y + 4, 28, 28, 6, 6, 'F');
-      doc.addImage(logo, 'PNG', mx + 10, y + 6, 24, 24);
-      nameX = mx + 44;
-    } catch (e) { nameX = mx + 12; }
+      let meta = pdfLogoCache.get(raw);
+      if (!meta) { const ip = doc.getImageProperties(raw); meta = { url: raw, w: ip.width, h: ip.height }; }   // fallback: untrimmed, but true proportions
+      const plateH = headH - 12, pad = 4, innerH = plateH - pad * 2;
+      const aspect = meta.w / meta.h;
+      const plateW = Math.min(110, Math.max(plateH, innerH * aspect + pad * 2));
+      const innerW = plateW - pad * 2;
+      const k = Math.min(innerW / meta.w, innerH / meta.h);
+      const dw = meta.w * k, dh = meta.h * k;
+      const px = mx + 8, py = y + 6;
+      doc.setFillColor(255, 255, 255); doc.roundedRect(px, py, plateW, plateH, 7, 7, 'F');
+      doc.addImage(meta.url, 'PNG', px + (plateW - dw) / 2, py + (plateH - dh) / 2, dw, dh);
+      nameX = px + plateW + 12;
+    } catch (e) { nameX = mx + 14; }
   }
-  let fs = 16;
-  const maxW = contentW - 24 - bw - 12 - (nameX - (mx + 12));
+  let fs = 17;
+  const maxW = contentW - 14 - bw - 12 - 12 - (nameX - (mx + 14));
   doc.setFontSize(fs); doc.setTextColor(255, 255, 255);
   while (fs > 10 && doc.getTextWidth(team.name) > maxW) { fs -= 1; doc.setFontSize(fs); }
-  doc.text(team.name, nameX, y + 23);
+  doc.text(team.name, nameX, y + headH / 2 + fs * 0.35);
 
   const cy = y + headH + stripH + gap;
   doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5);
@@ -5321,7 +5386,7 @@ function drawTeamPdfBlockHead(doc, team, y, chips, contentW) {
   return cy + chips.height + gap; // where the table starts
 }
 
-function downloadTeamsPdf(withFollowup = true) {
+async function downloadTeamsPdf(withFollowup = true) {
   const { teams, unassigned } = buildTeamGroups();
   // Reserved = registered players who are not in any team (same rule as the Reserved card). Printed after the teams.
   const reserved = unassigned.filter(p => p.status === REGISTERED);
@@ -5337,6 +5402,8 @@ function downloadTeamsPdf(withFollowup = true) {
     alert('Could not generate the PDF - the table library failed to load. Check your internet connection and try again.');
     return;
   }
+  // get every team logo ready (trimmed, with its real proportions) before drawing
+  await Promise.all(blocks.map(t => { const l = t.reserve ? '' : teamLogoFor(t.name); return l ? pdfLogoMeta(l) : null; }));
   const W = doc.internal.pageSize.getWidth();
   const H = doc.internal.pageSize.getHeight();
   const { mx, topY, bottomMargin, headH, stripH, gap, blockGap } = TEAM_PDF;
@@ -6525,7 +6592,7 @@ function setupStatsTab() {
 
 // ---------------- Which version is this? ----------------
 // The page shows its own version at the bottom, and quietly checks the website for a newer one (cached copies are common on phones).
-const APP_BUILD = 2026121502;   // YYYYMMDD + two digits
+const APP_BUILD = 2026121503;   // YYYYMMDD + two digits
 const buildLabel = b => { const t = String(b); return t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6, 8) + ' #' + parseInt(t.slice(8), 10); };
 async function checkForNewVersion() {
   if (location.protocol === 'file:') return;
