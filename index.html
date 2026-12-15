@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026121506">
+<meta name="app-build" content="2026121507">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Anand APL 2026 - Tournament Registration</title>
 <meta name="theme-color" content="#1A2257">
@@ -465,6 +465,9 @@
   .qr-gate.closed .qr-gate-dot { background:var(--red); box-shadow:0 0 0 4px rgba(209,38,63,.2); }
   .qr-gate-title { font-size:15px; font-weight:800; }
   .qr-gate-sub { margin-top:2px; font-size:12.5px; color:var(--muted); line-height:1.45; }
+  .qr-gate-check { margin-top:6px; font-size:12.5px; font-weight:600; line-height:1.45; color:var(--muted); }
+  .qr-gate-check.ok { color:var(--green); } .qr-gate-check.bad { color:var(--red); }
+  .qr-gate-link { margin-left:6px; padding:0; font:inherit; font-weight:700; color:var(--link); background:none; border:0; text-decoration:underline; cursor:pointer; }
   .qr-poster.closed #qrCanvas { position:relative; }
   .qr-poster.closed #qrCanvas > * { opacity:.14; filter:grayscale(1); }
   .qr-poster.closed #qrCanvas::after { content:"REGISTRATION CLOSED"; position:absolute; left:50%; top:50%; transform:translate(-50%, -50%) rotate(-12deg); padding:8px 14px; border:3px solid #D1263F; border-radius:10px; background:rgba(255,255,255,.92); color:#D1263F; font-family:var(--display); font-size:19px; font-weight:800; letter-spacing:.03em; white-space:nowrap; }
@@ -1353,7 +1356,7 @@
     <div class="card" id="qrCard">
       <div class="qr-gate open" id="qrGate">
         <div class="qr-gate-main"><span class="qr-gate-dot" aria-hidden="true"></span>
-          <div><div class="qr-gate-title" id="qrGateTitle">Registration is open</div><div class="qr-gate-sub" id="qrGateSub">Anyone who scans the QR code can sign up.</div></div></div>
+          <div><div class="qr-gate-title" id="qrGateTitle">Registration is open</div><div class="qr-gate-sub" id="qrGateSub">Anyone who scans the QR code can sign up.</div><div class="qr-gate-check" id="qrGateCheck" hidden></div></div></div>
         <button type="button" class="btn danger" id="qrGateBtn" data-admin>Close registration</button>
       </div>
       <h3>Registration QR code</h3>
@@ -5160,6 +5163,7 @@ let signupsUnsub = null;
 const handledSignups = new Set();
 const signupDrafts = {};   // what you have typed into a queue row but not added yet, so a new sign-up arriving does not wipe it
 let autoAddSignups = false;
+let signupClosedAt = 0;   // when registration was last closed (ms); used to tag sign-ups that still arrive afterwards
 let signupOpen = true;   // false = the public QR form is switched off (published to the form as registrationOpen)
 try { autoAddSignups = localStorage.getItem('anandAutoAdd') === '1'; } catch (e) {}
 const normName = x => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -5169,6 +5173,7 @@ function startSignupsListener() {
   signupsUnsub = signupsRef().onSnapshot(snap => {
     const cfgDoc = snap.docs.find(d => d.id === '_config');
     signupOpen = !(cfgDoc && cfgDoc.data() && cfgDoc.data().registrationOpen === false);   // no flag = open, as before
+    signupClosedAt = (cfgDoc && cfgDoc.data() && Number(cfgDoc.data().registrationChangedAt)) || 0;
     signups = snap.docs.filter(d => d.id !== '_config').map(d => ({ docId: d.id, ...d.data() }))
       .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
     signupsError = ''; signupsLoaded = true;
@@ -5373,6 +5378,30 @@ function updateQrGate() {
   if (typeof dashQrPill === 'function') dashQrPill();
 }
 
+// Is the public form on your site the new version? The old version ignores this switch, so people who open it can still
+// sign up. The new one carries a small marker that this looks for.
+let publicFormCheckId = 0;
+async function checkPublicForm() {
+  const el = $id('qrGateCheck'), input = $id('qrUrl');
+  if (!el || !input) return;
+  const raw = input.value.trim();
+  if (!/^https?:\/\/\S+$/i.test(raw)) { el.hidden = true; return; }
+  const id = ++publicFormCheckId;
+  el.hidden = false; el.className = 'qr-gate-check'; el.textContent = 'Checking the public form\u2026';
+  let state = 'error';
+  try {
+    const u = new URL(raw); u.searchParams.set('_chk', Date.now());   // skip cached copies
+    const res = await fetch(u.href, { cache: 'no-store' });
+    if (res.ok) state = /name=["']registration-gate["']/.test(await res.text()) ? 'ok' : 'old';
+  } catch (e) { state = 'error'; }
+  if (id !== publicFormCheckId) return;                                // a newer check is running
+  const again = ' <button type="button" class="qr-gate-link" id="qrGateRecheck">Check again</button>';
+  if (state === 'ok') { el.className = 'qr-gate-check ok'; el.innerHTML = '\u2713 The public form on your site follows this switch.' + again; }
+  else if (state === 'old') { el.className = 'qr-gate-check bad'; el.innerHTML = '\u26A0 The public form on your site is still the OLD version, so closing here will not stop sign-ups until the new register.html is live.' + again; }
+  else { el.className = 'qr-gate-check'; el.innerHTML = 'Could not check the public form from here.' + again; }
+  const b = $id('qrGateRecheck'); if (b) b.addEventListener('click', checkPublicForm);
+}
+
 function setSignupOpen(open) {
   if (!isAdmin()) return;
   const msg = open
@@ -5425,8 +5454,9 @@ function renderQr() {
     else if (s.playerType === 'New' && m.byName) note = 'Chose New, but this name is already in your list.';
     const type = s.playerType ? `<span class="sg-type" title="Category chosen on the registration form">${escapeHtml(s.playerType)} player</span>` : '';
     const time = s.createdAt ? new Date(s.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+    const late = (!signupOpen && signupClosedAt && Number(s.createdAt) >= signupClosedAt) ? '<span class="sg-type" style="color:var(--red);background:var(--red-bg)" title="Sent after registration was closed, most likely from an old copy of the form">Arrived after closing</span>' : '';
     return `<tr data-sid="${s.docId}">`
-      + `<td data-label="Full name"><div class="sg-stack">${inp('fullName')}${type}</div></td>`
+      + `<td data-label="Full name"><div class="sg-stack">${inp('fullName')}${type}${late}</div></td>`
       + `<td data-label="Reference / Team"><div class="sg-stack">${inp('reference', 'list="referenceDatalist"', 'Reference name')}${inp('team', 'list="teamDatalist"', 'Team')}</div></td>`
       + `<td data-label="Mobile">${inp('mobile', 'inputmode="tel"')}</td>`
       + `<td data-label="Followup">${inp('followup', 'list="followupDatalist"', 'Add followup')}</td>`
@@ -5476,7 +5506,9 @@ function setupQrTab() {
   };
   $id('qrGen').addEventListener('click', draw);
   $id('qrGateBtn').addEventListener('click', () => setSignupOpen(!signupOpen));
-  updateQrGate();
+  urlEl.addEventListener('change', checkPublicForm);
+  const qrTabBtn = document.querySelector('.tab-btn[data-tab="qr"]'); if (qrTabBtn) qrTabBtn.addEventListener('click', checkPublicForm);
+  updateQrGate(); checkPublicForm();
   $id('qrDownload').addEventListener('click', () => {
     const c = $id('qrCanvas').querySelector('canvas');
     if (!c) return;
@@ -7011,7 +7043,7 @@ function setupStatsTab() {
 
 // ---------------- Which version is this? ----------------
 // The page shows its own version at the bottom, and quietly checks the website for a newer one (cached copies are common on phones).
-const APP_BUILD = 2026121506;   // YYYYMMDD + two digits
+const APP_BUILD = 2026121507;   // YYYYMMDD + two digits
 const buildLabel = b => { const t = String(b); return t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6, 8) + ' #' + parseInt(t.slice(8), 10); };
 async function checkForNewVersion() {
   if (location.protocol === 'file:') return;
