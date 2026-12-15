@@ -173,7 +173,14 @@
   .hint { margin-top:6px; font-size:12.5px; color:var(--muted); }
 
   /* ---------- success ---------- */
-  .done { text-align:center; }
+  .done, .closed { text-align:center; }
+  .stop {
+    display:grid; place-items:center; width:78px; height:78px; margin:8px auto 16px; border-radius:50%; color:#fff;
+    background:linear-gradient(135deg,#F0566D,#C21F3A); box-shadow:0 16px 28px -12px rgba(209,38,63,.7);
+  }
+  .stop svg { width:36px; height:36px; }
+  .closed h2 { margin:0 0 6px; font-size:24px; outline:none; }
+  .closed .lead { margin:0 auto; max-width:32ch; color:var(--muted); font-size:14.5px; }
   .tick {
     display:grid; place-items:center; width:78px; height:78px; margin:8px auto 16px; border-radius:50%; color:#fff;
     background:linear-gradient(135deg,#25C493,#0E8F5F); box-shadow:0 16px 28px -12px rgba(14,143,95,.7);
@@ -321,6 +328,12 @@
     <div class="summary" id="summary"></div>
     <button type="button" class="again" id="againBtn">Register another player</button>
   </section>
+
+  <section class="sheet closed" id="closed" hidden aria-live="polite">
+    <div class="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></div>
+    <h2 id="closedTitle">Registration is closed</h2>
+    <p class="lead">Registration is not open right now. If you think this is a mistake, please check in at the registration desk.</p>
+  </section>
 </main>
 
 <p class="foot">Problems submitting? Please check in at the registration desk.</p>
@@ -387,8 +400,19 @@
     });
     return out.sort(function (a, b) { return a.n.localeCompare(b.n); });
   }
+  // Registration can be switched off in the admin app (registrationOpen: false). No flag means open.
+  var isOpenNow = true;
+  function setOpen(open) {
+    isOpenNow = open;
+    $('closed').hidden = open;
+    if (!open) {
+      $('regForm').hidden = true;                    // a success screen that is already showing stays; the form goes away
+    } else if ($('done').hidden) { $('regForm').hidden = false; }
+    if (!open && !$('done').hidden) $('closed').hidden = true;
+  }
   function applyCfg(c) {
     cfg = { tournamentName: String((c && c.tournamentName) || '').trim(), teams: cleanList(c && c.teams), players: cleanPlayers(c && c.names) };
+    setOpen(!(c && c.registrationOpen === false));
     var name = cfg.tournamentName || DEFAULT_NAME;
     $('tName').textContent = name;
     document.title = name + ' \u00b7 Player registration';
@@ -421,6 +445,14 @@
       if (data) { try { localStorage.setItem(CFG_KEY, JSON.stringify(data)); } catch (e) {} }
       applyCfg(data || cached);
     }).catch(function (e) { console.warn('Could not load form settings', e); applyCfg(cached); });
+    try {
+      signupsCol().doc('_config').onSnapshot(function (snap) {
+        var data = snap && snap.exists ? snap.data() : null;
+        if (!data) return;
+        setOpen(data.registrationOpen !== false);
+        try { var c = JSON.parse(localStorage.getItem(CFG_KEY) || 'null') || {}; c.registrationOpen = data.registrationOpen; localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (e) {}
+      }, function (e) { console.warn('Could not follow registration status', e); });
+    } catch (e) {}
   })();
 
   /* ---------- New / Existing ---------- */
@@ -597,14 +629,20 @@
       try { sessionStorage.setItem(SENT_KEY, JSON.stringify(list)); } catch (e) {}
       showDone(d);
     };
+    // Ask the server (not the cache) whether registration is still open. If that cannot be confirmed, nothing is sent:
+    // a write made while offline would be queued and could land after registration was closed.
+    var gate = signupsCol().doc('_config').get({ source: 'server' }).then(function (snap) {
+      var data = snap && snap.exists ? snap.data() : null;
+      if (data && data.registrationOpen === false) { setOpen(false); throw { code: 'closed' }; }
+    }, function () { throw { code: 'gate' }; });
     var work;
     if (isExisting) {
       // Only the name and the player's record id are sent. The admin app fills in their mobile, followup and category from their record.
-      work = signupsCol().doc('p_' + d.playerId).set({ fullName: d.fullName, playerId: d.playerId, playerType: 'Existing', createdAt: Date.now() }).then(sent);
+      work = gate.then(function () { return signupsCol().doc('p_' + d.playerId).set({ fullName: d.fullName, playerId: d.playerId, playerType: 'Existing', createdAt: Date.now() }); }).then(sent);
     } else {
       // 1) is this number already taken in THIS tournament?  2) if not, send the sign-up and mark the number as taken, together.
       var doc = { fullName: d.fullName, mobile: d.mobile, playerType: 'New', reference: d.reference, team: d.team, createdAt: Date.now() };
-      work = claimsCol().doc(d.mobile).get().catch(function () { return null; }).then(function (snap) {
+      work = gate.then(function () { return claimsCol().doc(d.mobile).get().catch(function () { return null; }); }).then(function (snap) {
         if (snap && snap.exists) { showDone(d, 'registered'); return; }
         var batch = db.batch();
         batch.set(signupsCol().doc(d.mobile), doc);
@@ -615,6 +653,8 @@
     Promise.race([work, timer]).catch(function (err) {
       console.error('Submit failed', err);
       var code = err && err.code;
+      if (code === 'closed') return;                  // the closed screen is already showing
+      if (code === 'gate') { banner('Could not check whether registration is open. Please check your connection and try again.'); return; }
       banner(code === 'permission-denied' ? (isExisting ? 'This registration may already have been sent, or registration is not open right now. Please check in at the registration desk.'
           : 'This number may already be registered, or registration is not open right now. Please check in at the registration desk.')
         : code === 'timeout' ? 'This is taking longer than usual. Please check your connection and try again.'
@@ -626,9 +666,9 @@
     ['fullName', 'mobile', 'reference'].forEach(function (id) { $(id).value = ''; });
     $('team').value = ''; setEmpty($('team')); picked = null;
     setType('New');
-    $('done').hidden = true; $('regForm').hidden = false;
+    $('done').hidden = true; setOpen(isOpenNow);          // back to the form, or to the closed screen if registration was closed meanwhile
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    $('fullName').focus({ preventScroll: true });
+    if (isOpenNow) $('fullName').focus({ preventScroll: true });
   });
 
   applyCfg(cached);
