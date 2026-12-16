@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026121508">
+<meta name="app-build" content="2026121509">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Anand APL 2026 - Tournament Registration</title>
 <meta name="theme-color" content="#1A2257">
@@ -486,9 +486,11 @@
   .dash-pill.closed { --pbg:var(--red-bg); --pc:var(--red); --pb:rgba(209,38,63,.38); }
 
   /* ---------- Sign-in, roles and the Access tab ---------- */
-  html[data-role="viewer"] .tab-btn[data-tab="register"], html[data-role="viewer"] .tab-btn[data-tab="records"], html[data-role="viewer"] .tab-btn[data-tab="qr"],
+  html[data-role="viewer"] .tab-btn[data-tab="register"], html[data-role="viewer"] .tab-btn[data-tab="records"],
   html[data-role="viewer"] .tab-btn[data-tab="log"], html[data-role="viewer"] .tab-btn[data-tab="data"], html[data-role="viewer"] .tab-btn[data-tab="access"],
   html[data-role="viewer"] [data-admin] { display:none !important; }
+  [data-viewer] { display:none; }
+  html[data-role="viewer"] [data-viewer] { display:block; }
   html:not([data-access="on"]) .tab-btn[data-tab="access"], html:not([data-access="on"]) #btnAccount { display:none !important; }
   .lock {
     position:fixed; inset:0; z-index:2000; display:flex; align-items:center; justify-content:center; padding:24px; overflow:auto;
@@ -1368,10 +1370,11 @@
         <button type="button" class="btn danger" id="qrGateBtn" data-admin>Close registration</button>
       </div>
       <h3>Registration QR code</h3>
-      <p class="desc">Upload <b>register.html</b> to any web host, paste its public address here, then print or display the QR code. People scan it and enter their full name, reference name, team, contact number and whether they are a New or Existing player. They appear in the queue below instantly, where you add their followup and category and press Add.</p>
-      <div class="fg"><label for="qrUrl">Registration form address (URL)</label><input id="qrUrl" type="url" placeholder="https://your-site.com/register.html"></div>
+      <p class="desc" data-viewer>Scan this QR code with a phone camera to open the registration form. Only admins can open or close registration and handle the sign-ups below.</p>
+      <p class="desc" data-admin>Upload <b>register.html</b> to any web host, paste its public address here, then print or display the QR code. People scan it and enter their full name, reference name, team, contact number and whether they are a New or Existing player. They appear in the queue below instantly, where you add their followup and category and press Add.</p>
+      <div class="fg" data-admin><label for="qrUrl">Registration form address (URL)</label><input id="qrUrl" type="url" placeholder="https://your-site.com/register.html"></div>
       <div class="btn-row">
-        <button class="btn primary" id="qrGen">Generate QR code</button>
+        <button class="btn primary" id="qrGen" data-admin>Generate QR code</button>
         <button class="btn" id="qrDownload" style="display:none">Download PNG</button>
         <button class="btn" id="qrPrint" style="display:none">Print poster</button>
       </div>
@@ -1386,15 +1389,15 @@
     </div>
     <div class="toolbar"><h2>Incoming sign-ups <span class="count-pill" id="signupsCount">0</span></h2>
       <div class="btn-row" style="margin:0;">
-        <span class="sg-time" id="claimsMsg"></span><button type="button" class="btn small" id="btnRefreshClaims" title="Frees numbers that are no longer registered or waiting here, so those people can sign up again">Refresh number list</button>
-        <label class="auto-toggle"><input type="checkbox" id="autoAddToggle"> Auto-add on this device</label>
-        <button class="btn primary" id="addAllSignups" style="display:none">Add all</button>
+        <span class="sg-time" id="claimsMsg"></span><button type="button" class="btn small" id="btnRefreshClaims" data-admin title="Frees numbers that are no longer registered or waiting here, so those people can sign up again">Refresh number list</button>
+        <label class="auto-toggle" data-admin><input type="checkbox" id="autoAddToggle"> Auto-add on this device</label>
+        <button class="btn primary" id="addAllSignups" data-admin style="display:none">Add all</button>
       </div>
     </div>
     <div class="add-msg err" id="signupsErr"></div>
     <p class="hint" id="signupsClosedNote" hidden style="margin:0 0 12px;">Registration is closed. Sign-ups that still arrive are not added automatically; add or dismiss them yourself.</p>
     <div id="signupsWrap"></div>
-    <p class="hint">Fill in the <b>Followup</b> and <b>Category</b> (an existing player's are filled in for you), check the rest, then press <b>Add</b>. New people are added as <b>Registered</b>, with the reference and team they gave. If the name already exists in your list, that person is marked Registered instead of being duplicated. A mobile number can only be used once: a sign-up whose number already belongs to another player, or came in earlier in this queue, cannot be added. Auto-add and Add all only handle sign-ups that already have a followup and category, and skip anything that needs a decision.</p>
+    <p class="hint" data-admin>Fill in the <b>Followup</b> and <b>Category</b> (an existing player's are filled in for you), check the rest, then press <b>Add</b>. New people are added as <b>Registered</b>, with the reference and team they gave. If the name already exists in your list, that person is marked Registered instead of being duplicated. A mobile number can only be used once: a sign-up whose number already belongs to another player, or came in earlier in this queue, cannot be added. Auto-add and Add all only handle sign-ups that already have a followup and category, and skip anything that needs a decision.</p>
   </section>
 
   <section class="panel" id="panel-access">
@@ -2329,6 +2332,7 @@ function renderTargetProgress() {
 }
 
 function setTarget(newTarget) {
+  if (!isAdmin()) return;   // viewers never change anything
   const n = Math.max(0, Math.round(newTarget));
   targetCount = n;
   targetCountDirty = true;
@@ -2401,8 +2405,8 @@ function renderRegisteredList() {
     wrap.innerHTML = '<div class="empty-state">No matches for that filter.</div>';
     return;
   }
-  wrap.innerHTML = `<table class="data"><thead><tr>${listTh('registered','fullName','Full name')}${listTh('registered','followup','Followup')}${listTh('registered','mobile','Mobile')}${listTh('registered','category','Category')}${listTh('registered','tshirt','T-shirt')}<th>Actions</th></tr></thead><tbody>
-    ${rows.map(p => `<tr><td data-label="Full name">${escapeHtml(p.fullName)}</td><td data-label="Followup">${escapeHtml(p.followup)}</td><td data-label="Mobile">${escapeHtml(p.mobile)}</td><td data-label="Category">${escapeHtml(p.category)}</td><td data-label="T-shirt">${isAdmin() ? `<select class="cell-input tshirt-sel" data-id="${p.id}" aria-label="T-shirt size for ${escapeHtml(p.fullName)}">${tshirtOptionsHtml(p.tshirt)}</select>` : (p.tshirt ? escapeHtml(p.tshirt) : '<span class="muted-dash">\u2014</span>')}</td><td class="actions-cell" data-label="Actions"><button class="btn small edit-btn" data-id="${p.id}">Edit</button><button class="btn small danger cancel-btn" data-id="${p.id}">Cancel</button></td></tr>`).join('')}
+  wrap.innerHTML = `<table class="data"><thead><tr>${listTh('registered','fullName','Full name')}${listTh('registered','followup','Followup')}${listTh('registered','mobile','Mobile')}${listTh('registered','category','Category')}${listTh('registered','tshirt','T-shirt')}${isAdmin() ? '<th>Actions</th>' : ''}</tr></thead><tbody>
+    ${rows.map(p => `<tr><td data-label="Full name">${escapeHtml(p.fullName)}</td><td data-label="Followup">${escapeHtml(p.followup)}</td><td data-label="Mobile">${escapeHtml(p.mobile)}</td><td data-label="Category">${escapeHtml(p.category)}</td><td data-label="T-shirt">${isAdmin() ? `<select class="cell-input tshirt-sel" data-id="${p.id}" aria-label="T-shirt size for ${escapeHtml(p.fullName)}">${tshirtOptionsHtml(p.tshirt)}</select>` : (p.tshirt ? escapeHtml(p.tshirt) : '<span class="muted-dash">\u2014</span>')}</td>${isAdmin() ? `<td class="actions-cell" data-label="Actions"><button class="btn small edit-btn" data-id="${p.id}">Edit</button><button class="btn small danger cancel-btn" data-id="${p.id}">Cancel</button></td>` : ''}</tr>`).join('')}
   </tbody></table>`;
   wireListSort('registered', wrap, renderRegisteredList);
   wireRowActionButtons(wrap);
@@ -2422,6 +2426,7 @@ function renderTshirtSummary() {
 }
 
 function assignTshirt(id, val, el) {
+  if (!isAdmin()) return;   // viewers never change anything
   const p = participants.find(x => x.id === id); if (!p) return;
   const v = normalizeTshirt(val);
   if (v === normalizeTshirt(p.tshirt)) return;
@@ -2447,8 +2452,8 @@ function renderPendingList() {
     wrap.innerHTML = '<div class="empty-state">No matches for that filter.</div>';
     return;
   }
-  wrap.innerHTML = `<table class="data"><thead><tr>${listTh('pending','fullName','Full name')}${listTh('pending','followup','Followup')}${listTh('pending','mobile','Mobile')}${listTh('pending','category','Category')}<th>Actions</th></tr></thead><tbody>
-    ${rows.map(p => `<tr><td data-label="Full name">${escapeHtml(p.fullName)}</td><td data-label="Followup">${escapeHtml(p.followup)}</td><td data-label="Mobile">${escapeHtml(p.mobile)}</td><td data-label="Category">${escapeHtml(p.category)}</td><td class="actions-cell" data-label="Actions"><button class="btn small edit-btn" data-id="${p.id}">Edit</button></td></tr>`).join('')}
+  wrap.innerHTML = `<table class="data"><thead><tr>${listTh('pending','fullName','Full name')}${listTh('pending','followup','Followup')}${listTh('pending','mobile','Mobile')}${listTh('pending','category','Category')}${isAdmin() ? '<th>Actions</th>' : ''}</tr></thead><tbody>
+    ${rows.map(p => `<tr><td data-label="Full name">${escapeHtml(p.fullName)}</td><td data-label="Followup">${escapeHtml(p.followup)}</td><td data-label="Mobile">${escapeHtml(p.mobile)}</td><td data-label="Category">${escapeHtml(p.category)}</td>${isAdmin() ? `<td class="actions-cell" data-label="Actions"><button class="btn small edit-btn" data-id="${p.id}">Edit</button></td>` : ''}</tr>`).join('')}
   </tbody></table>`;
   wireListSort('pending', wrap, renderPendingList);
   wireRowActionButtons(wrap);
@@ -2795,7 +2800,7 @@ function dashHtml() {
 function dashQrPill() {
   const el = document.getElementById('dashQr');
   if (!el) return;
-  const show = isAdmin() && !!db;
+  const show = !!db;
   el.hidden = !show;
   if (!show) return;
   el.className = 'dash-pill ' + (signupOpen ? 'open' : 'closed');
@@ -2878,6 +2883,7 @@ function clearStatusIfEmpty() {
 }
 
 function registerParticipant(participant) {
+  if (!isAdmin()) return;   // viewers never change anything
   if (participant.status === REGISTERED) {
     showStatus('Already Registered', 'warn');
     return;
@@ -2910,6 +2916,7 @@ function registerParticipant(participant) {
 }
 
 function undoLastRegistration() {
+  if (!isAdmin()) return;   // viewers never change anything
   if (lastRegisteredId == null) {
     showStatus('Nothing to undo', 'info');
     return;
@@ -2932,6 +2939,7 @@ function undoLastRegistration() {
 }
 
 function cancelRegistration(id) {
+  if (!isAdmin()) return;   // viewers never change anything
   const participant = participants.find(p => p.id === id);
   if (!participant || participant.status !== REGISTERED) return;
   if (!confirm(`Cancel registration for ${participant.fullName}? They will move back to Pending.`)) return;
@@ -3135,6 +3143,7 @@ function findDuplicateMobile(mobile, excludeId) {
 }
 
 function openEditModal(id) {
+  if (!isAdmin()) return;   // viewers never change anything
   const p = participants.find(x => x.id === id);
   if (!p) return;
   const isReg = p.status === REGISTERED;
@@ -3256,6 +3265,7 @@ function saveEdit(id) {
 }
 
 function deleteParticipant(id) {
+  if (!isAdmin()) return;   // viewers never change anything
   const p = participants.find(x => x.id === id);
   if (!p) return;
   requirePin(() => {
@@ -4351,6 +4361,7 @@ function subscribeBrandLogo() {
 // Saves a tournament's logo (url = PNG data URL, or null to go back to the built-in logo): in the tournament's own document
 // and in its public form's settings. The page changes straight away when it is the tournament that is open.
 async function saveTournamentLogo(id, url) {
+  if (!isAdmin()) return false;   // viewers never change anything
   try { if (url) localStorage.setItem(brandCacheKey(id), url); else localStorage.removeItem(brandCacheKey(id)); } catch (e) {}
   if (id === currentTournamentId) setBrandLogo(url);
   if (!db || !firebaseReady) return true;   // local demo mode: kept on this device only
@@ -5322,8 +5333,33 @@ let signupOpen = true;   // false = the public QR form is switched off (publishe
 try { autoAddSignups = localStorage.getItem('anandAutoAdd') === '1'; } catch (e) {}
 const normName = x => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
 
+// Viewers only look: they see the queue and whether registration is open, and never add, dismiss or change anything.
+let signupsFormUrl = '';   // the registration link an admin published for this tournament's QR code
+function applySignupsConfig(cfg) {
+  signupOpen = !(cfg && cfg.registrationOpen === false);
+  signupClosedAt = (cfg && Number(cfg.registrationChangedAt)) || 0;
+  signupsFormUrl = (cfg && typeof cfg.formUrl === 'string' && cfg.formUrl.length < 500 && /^https?:\/\/\S+$/i.test(cfg.formUrl)) ? cfg.formUrl : '';
+}
+function startSignupsViewing() {
+  signupsUnsub = signupsRef().onSnapshot(snap => {
+    const cfgDoc = snap.docs.find(d => d.id === '_config');
+    applySignupsConfig(cfgDoc ? cfgDoc.data() : null);
+    signups = snap.docs.filter(d => d.id !== '_config').map(d => ({ docId: d.id, ...d.data() }))
+      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    signupsError = ''; signupsLoaded = true;
+    qrShowFormUrl(); renderQr();
+  }, err => {
+    // The list is not shared with this account (yet): still follow the open/closed switch and the form address.
+    console.warn('Viewer cannot read the sign-up list', err);
+    signupsError = 'The list of incoming sign-ups is not shared with viewers yet. Ask an admin to publish the updated Firestore rules.';
+    try { signupsRef().doc('_config').onSnapshot(sn => { applySignupsConfig(sn.exists ? sn.data() : null); qrShowFormUrl(); renderQr(); }, () => {}); } catch (e) {}
+    renderQr();
+  });
+}
+
 function startSignupsListener() {
-  if (!db || signupsUnsub || !isAdmin()) return;
+  if (!db || signupsUnsub) return;
+  if (!isAdmin()) { startSignupsViewing(); return; }
   signupsUnsub = signupsRef().onSnapshot(snap => {
     const cfgDoc = snap.docs.find(d => d.id === '_config');
     signupOpen = !(cfgDoc && cfgDoc.data() && cfgDoc.data().registrationOpen === false);   // no flag = open, as before
@@ -5351,7 +5387,7 @@ function startClaimsListener() {
     claimsLoaded = true; scheduleClaimsSync();
   }, err => console.warn('Claims listener error (check your Firestore rules)', err));
 }
-function scheduleClaimsSync(ms) { clearTimeout(claimsTimer); claimsTimer = setTimeout(() => syncClaims(), ms || 600); }
+function scheduleClaimsSync(ms) { if (!isAdmin()) return; clearTimeout(claimsTimer); claimsTimer = setTimeout(() => syncClaims(), ms || 600); }
 // An Existing player's sign-up carries only their name and player id (no number, so nobody's number is ever published):
 // their record in this tournament supplies the mobile, followup and category.
 function signupPlayer(s) { return s && s.playerId ? (participants.find(x => x.id === s.playerId) || null) : null; }
@@ -5395,6 +5431,7 @@ async function syncClaims() {
   finally { claimsBusy = false; if (claimsAgain) { claimsAgain = false; scheduleClaimsSync(300); } }
 }
 async function refreshNumberList() {
+  if (!isAdmin()) return;   // viewers never change anything
   const msg = $id('claimsMsg'); if (msg) msg.textContent = 'Checking\u2026';
   const r = await syncClaims();
   if (msg) msg.textContent = !r ? 'Could not refresh right now.' : (r.added || r.freed) ? `Done: ${r.freed} number(s) freed, ${r.added} added.` : 'Already up to date.';
@@ -5421,6 +5458,7 @@ function autoOk(s) {
 function pendingSignups() { return signups.filter(s => !handledSignups.has(s.docId) && !participants.some(p => p.id === 'qr_' + s.docId)); }
 
 function deleteSignupDoc(docId) {
+  if (!isAdmin()) return;   // viewers never change anything
   if (!db) return;
   signupsRef().doc(docId).delete().then(() => scheduleClaimsSync(200)).catch(e => console.warn('Could not delete sign-up', e));
 }
@@ -5441,6 +5479,7 @@ function processSignups() {
 }
 
 function approveSignup(docId, auto) {
+  if (!isAdmin()) return;   // viewers never change anything
   const s = signups.find(x => x.docId === docId);
   if (!s || handledSignups.has(docId)) return;
   const row = document.querySelector(`#signupsWrap tr[data-sid="${docId}"]`);
@@ -5496,6 +5535,7 @@ function approveSignup(docId, auto) {
 // Publish team names (and category / followup names) so the public form can show them as dropdowns.
 let lastCfgSig = '', cfgFailAt = 0;
 function maybePublishSignupConfig() {
+  if (!isAdmin()) return;   // only admins publish the form settings
   if (!db || !firebaseReady || !isAdmin() || (!participants.length && currentTournamentId === 'main') || Date.now() - cfgFailAt < 60000) return;   // a brand-new tournament has no players yet but its form still needs its name
   const uniq = arr => Array.from(new Set(arr.map(x => (x || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
   const categories = uniq([...(categoryMaster || []), ...participants.map(p => p.category)]);
@@ -5524,14 +5564,15 @@ function updateQrGate() {
   if (g) {
     g.classList.toggle('open', signupOpen); g.classList.toggle('closed', !signupOpen);
     $id('qrGateTitle').textContent = signupOpen ? 'Registration is open' : 'Registration is closed';
-    $id('qrGateSub').textContent = signupOpen ? 'Anyone who scans the QR code can sign up.' : 'The QR code is switched off. Nobody can sign up until you open registration again.';
+    $id('qrGateSub').textContent = signupOpen ? 'Anyone who scans the QR code can sign up.' : (isAdmin() ? 'The QR code is switched off. Nobody can sign up until you open registration again.' : 'The QR code is switched off. Nobody can sign up until an admin opens registration again.');
     const b = $id('qrGateBtn');
     b.textContent = signupOpen ? 'Close registration' : 'Open registration';
     b.classList.toggle('danger', signupOpen); b.classList.toggle('primary', !signupOpen);
   }
   const poster = $id('qrPoster'); if (poster) poster.classList.toggle('closed', !signupOpen);
   const sub = $id('qrSub'); if (sub) sub.textContent = signupOpen ? 'Scan to register' : 'Registration is closed';
-  const note = $id('signupsClosedNote'); if (note) note.hidden = signupOpen;
+  const note = $id('signupsClosedNote');
+  if (note) { note.hidden = signupOpen; note.textContent = isAdmin() ? 'Registration is closed. Sign-ups that still arrive are not added automatically; add or dismiss them yourself.' : 'Registration is closed. Sign-ups that still arrive are not added.'; }
   if (typeof dashQrPill === 'function') dashQrPill();
 }
 
@@ -5541,6 +5582,7 @@ let publicFormCheckId = 0;
 async function checkPublicForm() {
   const el = $id('qrGateCheck'), input = $id('qrUrl');
   if (!el || !input) return;
+  if (!isAdmin()) { el.hidden = true; return; }   // only admins can fix the public form
   const raw = input.value.trim();
   if (!/^https?:\/\/\S+$/i.test(raw)) { el.hidden = true; return; }
   const id = ++publicFormCheckId;
@@ -5593,6 +5635,18 @@ function renderQr() {
   const ae = document.activeElement;
   if (wrap.contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) return;   // do not rebuild a row while you are typing in it (typed values are kept anyway)
   if (!pend.length) { wrap.innerHTML = '<div class="empty-state">No pending sign-ups. New QR registrations appear here instantly.</div>'; return; }
+  if (!isAdmin()) {   // read-only list for viewers: plain text, no inputs, no buttons
+    const rowsV = pend.map(s => {
+      const type = s.playerType ? `<span class="sg-type">${escapeHtml(s.playerType)} player</span>` : '';
+      const late = (!signupOpen && signupClosedAt && Number(s.createdAt) >= signupClosedAt) ? '<span class="sg-type" style="color:var(--red);background:var(--red-bg)">Arrived after closing</span>' : '';
+      const time = s.createdAt ? new Date(s.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+      return `<tr><td data-label="Full name"><div class="sg-stack"><span>${escapeHtml(s.fullName || '')}</span>${type}${late}</div></td>`
+        + `<td data-label="Reference / Team">${escapeHtml([s.reference, s.team].filter(Boolean).join(' \u00b7 ') || '\u2014')}</td>`
+        + `<td data-label="Mobile">${escapeHtml(s.mobile || '\u2014')}</td><td data-label="Sent">${escapeHtml(time)}</td></tr>`;
+    }).join('');
+    wrap.innerHTML = `<table class="data signups"><thead><tr><th>Full name</th><th>Reference / Team</th><th>Mobile</th><th>Sent</th></tr></thead><tbody>${rowsV}</tbody></table>`;
+    return;
+  }
   const rows = pend.map(s => {
     const m = signupMatch(s);
     const d = signupDrafts[s.docId] || {};
@@ -5629,6 +5683,16 @@ function renderQr() {
   }));
 }
 
+let qrDraw = null;   // draws the QR code from the address box (set up by setupQrTab)
+// Viewers get the QR code too: from the address an admin published, or the default address of this site.
+function qrShowFormUrl() {
+  if (isAdmin() || !qrDraw) return;
+  const urlEl = $id('qrUrl'); if (!urlEl) return;
+  const want = signupsFormUrl || urlEl.value.trim();
+  if (!want) return;
+  if (urlEl.value.trim() !== want || !$id('qrCanvas').firstChild) { urlEl.value = want; qrDraw(); }
+}
+
 function setupQrTab() {
   const urlEl = $id('qrUrl'), say = (t, k) => { const m = $id('qrMsg'); m.textContent = t; m.className = 'add-msg ' + (k || ''); };
   // Each tournament has its own registration link. The first one keeps the plain link (QR codes already printed still work);
@@ -5659,13 +5723,23 @@ function setupQrTab() {
     $id('qrUrlText').textContent = url;
     $id('qrPoster').hidden = false;
     $id('qrDownload').style.display = ''; $id('qrPrint').style.display = '';
-    say('QR code ready. Test it with your phone camera before printing.', 'ok');
+    if (isAdmin()) {
+      say('QR code ready. Test it with your phone camera before printing.', 'ok');
+      // share the address so viewers see the same QR code
+      if (db && firebaseReady) signupsRef().doc('_config').set({ formUrl: url }, { merge: true }).catch(e => console.warn('Could not share the form address', e));
+    } else say('', '');
   };
+  qrDraw = draw;
   $id('qrGen').addEventListener('click', draw);
   $id('qrGateBtn').addEventListener('click', () => setSignupOpen(!signupOpen));
   urlEl.addEventListener('change', checkPublicForm);
   const qrTabBtn = document.querySelector('.tab-btn[data-tab="qr"]'); if (qrTabBtn) qrTabBtn.addEventListener('click', checkPublicForm);
   updateQrGate(); checkPublicForm();
+  if (!isAdmin()) {
+    if (qrTabBtn) qrTabBtn.addEventListener('click', qrShowFormUrl);
+    window.addEventListener('load', qrShowFormUrl);
+    qrShowFormUrl();
+  }
   $id('qrDownload').addEventListener('click', () => {
     const c = $id('qrCanvas').querySelector('canvas');
     if (!c) return;
@@ -5807,7 +5881,7 @@ function teamCardHtml(name, players, isUnassigned) {
   }).join('');
   const share = isUnassigned ? ''
     : `<button type="button" class="team-share-btn" data-team="${escapeHtml(name)}" title="Share ${escapeHtml(name)} on WhatsApp as an image" aria-label="Share ${escapeHtml(name)} as an image">${TEAM_SHARE_ICON}<span>Share</span></button>`;
-  const edit = isUnassigned ? ''
+  const edit = (isUnassigned || !isAdmin()) ? ''   // viewers never get the edit button
     : `<button type="button" class="team-edit-btn" data-admin data-team="${escapeHtml(name)}" title="Edit name and logo of ${escapeHtml(name)}" aria-label="Edit name and logo of ${escapeHtml(name)}">${TEAM_EDIT_ICON}</button>`;
   return `<div class="team-card${isUnassigned ? ' unassigned' : ''}">
     <div class="team-head">${teamBadgeHtml(name, isUnassigned)}<div class="team-title"><h3>${escapeHtml(name)}</h3><span class="team-count">${players.length} player${players.length === 1 ? '' : 's'}</span></div>${edit}${share}</div>
@@ -6180,6 +6254,7 @@ function openEditTeamModal(oldName) {
 }
 
 function applyTeamEdit(oldKey, newName, logoChange, renaming) {
+  if (!isAdmin()) return;   // viewers never change anything
   requirePin(async () => {
     const newKey = newName.toLowerCase();
     if (renaming) {
@@ -7145,12 +7220,14 @@ function startStatsListener() {
   }, err => { console.warn('Stats listener error', err); statsError = 'Could not load the stats. Check your internet connection and the Firestore rules.'; renderTournamentStats(); });
 }
 async function statsSave(parsed, fileName) {
+  if (!isAdmin()) return;   // viewers never change anything
   const data = { rows: parsed.rows, fileName, importedAt: Date.now() };
   if (db) await db.collection(STATS_COLLECTION).doc(statsDocId()).set({ rowsJson: JSON.stringify(parsed.rows), fileName, importedAt: data.importedAt, importedBy: currentUser ? currentUser.mobile : '' });
   else { try { localStorage.setItem(statsLocalKey(), JSON.stringify(data)); } catch (e) {} }
   statsData = statsIndexRows(data); statsError = ''; statsTournament = ''; statsPlayerId = null; statsFilter = { q: '', team: '', role: '' }; renderTournamentStats();
 }
 async function statsClear() {
+  if (!isAdmin()) return;   // viewers never change anything
   if (!confirm('Remove all imported stats from the site? You can import the Excel again any time.')) return;
   try { if (db) await db.collection(STATS_COLLECTION).doc(statsDocId()).delete(); else localStorage.removeItem(statsLocalKey()); statsData = null; renderTournamentStats(); }
   catch (e) { console.error(e); alert('Could not remove the stats. Check your internet connection.'); }
@@ -7200,7 +7277,7 @@ function setupStatsTab() {
 
 // ---------------- Which version is this? ----------------
 // The page shows its own version at the bottom, and quietly checks the website for a newer one (cached copies are common on phones).
-const APP_BUILD = 2026121508;   // YYYYMMDD + two digits
+const APP_BUILD = 2026121509;   // YYYYMMDD + two digits
 const buildLabel = b => { const t = String(b); return t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6, 8) + ' #' + parseInt(t.slice(8), 10); };
 async function checkForNewVersion() {
   if (location.protocol === 'file:') return;
