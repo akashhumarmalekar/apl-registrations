@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026121507">
+<meta name="app-build" content="2026121508">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Anand APL 2026 - Tournament Registration</title>
 <meta name="theme-color" content="#1A2257">
@@ -155,6 +155,14 @@
   .tour-tag { flex:none; padding:2px 9px; font-size:11px; font-weight:700; border-radius:999px; background:var(--card); border:1px solid var(--border); color:var(--muted); }
   .tour-tag.open { background:var(--blue-b); border-color:var(--blue-b); color:#fff; }
   .tour-tag.live { color:var(--green); border-color:var(--green); }
+  .tour-row { display:flex; align-items:stretch; gap:8px; }
+  .tour-row .tour-item { flex:1; width:auto; min-width:0; }
+  .tour-thumb { flex:none; width:44px; height:44px; display:flex; align-items:center; justify-content:center; border-radius:12px; background:#fff; border:1px solid var(--border); overflow:hidden; }
+  .tour-thumb img { display:block; max-width:100%; max-height:100%; object-fit:contain; padding:3px; box-sizing:border-box; }
+  .tour-logo-btn { flex:none; padding:0 16px; font:inherit; font-size:13px; font-weight:700; color:var(--link); background:var(--card-2); border:1.5px solid var(--border); border-radius:14px; cursor:pointer; }
+  .tour-logo-btn:hover { border-color:var(--blue-b); }
+  .brand-logo-preview { flex:none; width:128px; height:112px; display:flex; align-items:center; justify-content:center; border-radius:18px; background:#fff; border:1px solid var(--border); overflow:hidden; }
+  .brand-logo-preview img { display:block; max-width:100%; max-height:100%; object-fit:contain; padding:8px; box-sizing:border-box; }
   .tour-check { display:flex; align-items:center; gap:8px; margin:12px 0 0; font-size:13.5px; font-weight:600; color:var(--text); cursor:pointer; }
   .modal-box .tour-check input { width:auto; margin:0; }
   .icon-btn kbd { background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25); color:#fff; font-size:11px; padding:1px 6px; }
@@ -1648,14 +1656,28 @@ async function switchTournament(id) {
   location.reload();   // a clean reload loads the other tournament's data, teams, log and stats from scratch
 }
 
+const tournamentLogoCache = {};   // tournament id -> its custom logo ('' = none), filled in as we learn it
+function tournamentLogoFor(id) { return id === currentTournamentId ? (brandCustom ? brandCustom.url : '') : (tournamentLogoCache[id] || ''); }
+// Reads the logos of the other tournaments (one small document each) so the list and the logo dialog can show them.
+function loadTournamentLogos() {
+  if (!db || !firebaseReady) return Promise.resolve();
+  return Promise.all(tournaments.filter(t => t.id !== currentTournamentId && !(t.id in tournamentLogoCache)).map(t =>
+    brandDocRef(t.id).get().then(snap => { const d = snap.exists ? (snap.data() || {}) : {}; tournamentLogoCache[t.id] = isSafeBrandLogo(d.logo) ? d.logo : ''; }).catch(() => {})));
+}
+
 function openTournamentsModal() {
   const admin = isAdmin();
-  const items = tournaments.map(t => `<button type="button" class="tour-item${t.id === currentTournamentId ? ' current' : ''}" data-id="${escapeHtml(t.id)}">
+  const items = tournaments.map(t => {
+    const cur = t.id === currentTournamentId;
+    return `<div class="tour-row"><button type="button" class="tour-item${cur ? ' current' : ''}" data-id="${escapeHtml(t.id)}">
+      <span class="tour-thumb"><img data-tid="${escapeHtml(t.id)}" alt="" src="${tournamentLogoFor(t.id) || BRAND_DEFAULT.light}"></span>
       <span class="tour-name">${escapeHtml(t.name)}</span>
-      ${t.id === currentTournamentId ? '<span class="tour-tag open">Open now</span>' : ''}</button>`).join('');
+      ${cur ? '<span class="tour-tag open">Open now</span>' : ''}</button>
+      ${admin ? `<button type="button" class="tour-logo-btn" data-id="${escapeHtml(t.id)}" title="Set the logo of ${escapeHtml(t.name)}">Logo</button>` : ''}</div>`;
+  }).join('');
   openModal(`
     <h3>Tournaments</h3>
-    <p class="desc" style="margin:0;">Each tournament keeps its own players, registrations, teams, T-shirt sizes, log and stats. Pick one to view, edit or download its data.</p>
+    <p class="desc" style="margin:0;">Each tournament keeps its own players, registrations, teams, T-shirt sizes, log, stats and logo. Pick one to view, edit or download its data.</p>
     <div class="tour-list">${items}</div>
     ${admin ? `<div class="btn-row" style="margin-top:16px;">
       <button class="btn primary" id="tourNew">+ New tournament</button>
@@ -1663,8 +1685,74 @@ function openTournamentsModal() {
       : '<div class="btn-row" style="margin-top:16px;"><button class="btn" id="tourClose" style="margin-left:auto;">Close</button></div>'}
   `);
   document.querySelectorAll('#modalBox .tour-item').forEach(b => b.addEventListener('click', () => switchTournament(b.dataset.id)));
+  document.querySelectorAll('#modalBox .tour-logo-btn').forEach(b => b.addEventListener('click', () => openTournamentLogoModal(b.dataset.id)));
   document.getElementById('tourClose').addEventListener('click', closeModal);
   const nb = document.getElementById('tourNew'); if (nb) nb.addEventListener('click', openNewTournamentModal);
+  loadTournamentLogos().then(() => {
+    document.querySelectorAll('#modalBox .tour-thumb img').forEach(img => { img.src = tournamentLogoFor(img.dataset.tid) || BRAND_DEFAULT.light; });
+  });
+}
+
+function openTournamentLogoModal(id) {
+  if (!isAdmin()) return;
+  const t = tournaments.find(x => x.id === id);
+  if (!t) return;
+  let logo;            // undefined = unchanged, a PNG data URL = new logo, null = back to the built-in logo
+  let busy = false;
+  openModal(`
+    <h3>Tournament logo</h3>
+    <p class="desc" style="margin:0 0 14px;">Logo for <b>${escapeHtml(t.name)}</b>. It appears in the site header, on the sign-in screen, on the QR poster, in every PDF and on this tournament\u2019s public sign-up form. Other tournaments are not changed.</p>
+    <div class="team-logo-edit">
+      <div class="brand-logo-preview" id="brandPreview"></div>
+      <div class="team-logo-actions">
+        <button type="button" class="btn" id="brandPick">Upload logo</button>
+        <button type="button" class="btn" id="brandClear">Use default logo</button>
+        <input type="file" id="brandFile" accept="image/*" hidden>
+      </div>
+    </div>
+    <p class="team-logo-hint" id="brandNote"></p>
+    <div class="modal-error" id="brandError"></div>
+    <div class="btn-row">
+      <button class="btn primary" id="brandSave">Save</button>
+      <button class="btn" id="brandCancel">Cancel</button>
+    </div>
+  `);
+  const preview = document.getElementById('brandPreview'), note = document.getElementById('brandNote');
+  const clearBtn = document.getElementById('brandClear'), okBtn = document.getElementById('brandSave'), fileInput = document.getElementById('brandFile');
+  const fail = msg => { const el = document.getElementById('brandError'); el.textContent = msg; el.style.display = 'block'; };
+  const clearFail = () => { const el = document.getElementById('brandError'); el.textContent = ''; el.style.display = 'none'; };
+  const shown = () => logo === undefined ? tournamentLogoFor(id) : (logo || '');
+  const refresh = () => {
+    const cur = shown();
+    preview.innerHTML = `<img src="${cur || BRAND_DEFAULT.light}" alt="Logo preview">`;
+    note.textContent = cur ? 'A custom logo is set for this tournament.' : 'Using the built-in Atmiya Premier League logo.';
+    clearBtn.disabled = !cur;
+  };
+  refresh();
+  if (id !== currentTournamentId && !(id in tournamentLogoCache)) loadTournamentLogos().then(() => { if (logo === undefined) refresh(); });
+
+  document.getElementById('brandPick').addEventListener('click', () => fileInput.click());
+  clearBtn.addEventListener('click', () => { logo = null; clearFail(); refresh(); });
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files && fileInput.files[0];
+    fileInput.value = '';
+    if (!file) return;
+    clearFail(); busy = true; okBtn.disabled = true;
+    try { logo = await readBrandLogoFile(file); refresh(); }
+    catch (e) { fail(e.message || "Couldn't read that picture."); }
+    finally { busy = false; okBtn.disabled = false; }
+  });
+  document.getElementById('brandCancel').addEventListener('click', openTournamentsModal);
+  okBtn.addEventListener('click', () => {
+    if (busy) return;
+    if (logo === undefined) { openTournamentsModal(); return; }   // nothing changed
+    requirePin(async () => {
+      const saved = logo;
+      tournamentLogoCache[id] = saved || '';
+      await saveTournamentLogo(id, saved);
+      openTournamentsModal();
+    });
+  });
 }
 
 function openNewTournamentModal() {
@@ -1871,7 +1959,8 @@ function trimLogoCanvas(src) {
 
 // Reads a picture the user picked, trims its empty margins, keeps its proportions and returns a PNG data URL
 // (longest side up to 256 px, shrunk further only if the file would get big).
-function readTeamLogoFile(file) {
+function readLogoFile(file, sizes, cap) {
+  sizes = sizes || [256, 192, 160, 128, 96, 64]; cap = cap || 50000;
   return new Promise((resolve, reject) => {
     if (!file || !/^image\//.test(file.type || '')) { reject(new Error('Please choose a picture (JPG, PNG, WebP, ...).')); return; }
     if (file.size > 15 * 1024 * 1024) { reject(new Error('That picture is over 15 MB. Please choose a smaller one.')); return; }
@@ -1888,14 +1977,14 @@ function readTeamLogoFile(file) {
         bctx.drawImage(img, 0, 0, base.width, base.height);
         const trimmed = trimLogoCanvas(base);
         let out = '';
-        for (const size of [256, 192, 160, 128, 96, 64]) {
+        for (const size of sizes) {
           const k = Math.min(1, size / Math.max(trimmed.width, trimmed.height));
           const c = document.createElement('canvas');
           c.width = Math.max(1, Math.round(trimmed.width * k)); c.height = Math.max(1, Math.round(trimmed.height * k));
           const ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high';
           ctx.drawImage(trimmed, 0, 0, c.width, c.height);
           out = c.toDataURL('image/png');
-          if (out.length <= 50000) break;      // keep each logo small
+          if (out.length <= cap) break;      // keep each logo small
         }
         resolve(out);
       } catch (e) { reject(new Error("Couldn't read that picture. Try a JPG or PNG.")); }
@@ -1905,6 +1994,9 @@ function readTeamLogoFile(file) {
     img.src = url;
   });
 }
+
+function readTeamLogoFile(file) { return readLogoFile(file); }
+function readBrandLogoFile(file) { return readLogoFile(file, [384, 320, 256, 192, 128], 90000); }
 
 // For the PDF: the logo trimmed to what is visible, plus its real size, so wide logos get a wide box.
 // Works on logos that were uploaded earlier too. Results are cached per picture.
@@ -2050,6 +2142,7 @@ async function loadState() {
   await loadTournamentRegistry();
   const docRef = db.collection(FIRESTORE_COLLECTION).doc(currentStateDocId());
   subscribeTeamLogos();
+  subscribeBrandLogo();
   try {
     const snap = await docRef.get();
     if (snap.exists) {
@@ -4208,20 +4301,81 @@ function buildCategoryWisePlayerGroups(rows) {
 }
 
 // ---------------- Tournament logo (used on the site and in every PDF) ----------------
-const BRAND_LOGO_RATIO = 348 / 300; // width / height of the embedded logo image
+// Every tournament can have its own logo. It is kept in a small document of its own (<state doc>_brand) and copied into the
+// public sign-up form's settings, so the form shows it too. No logo set = the built-in Atmiya Premier League logo.
+const BRAND_DEFAULT_RATIO = 348 / 300;            // width / height of the built-in logo
+const BRAND_DEFAULT = { header: '', light: '' };  // the built-in images, captured from the page on start
+let brandCustom = null;                            // { url, ratio } for this tournament, or null = built-in logo
+let brandUnsub = null;
+const isSafeBrandLogo = v => typeof v === 'string' && v.length < 250000 && /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(v);
+const brandCacheKey = id => 'anandBrandLogo' + (id === 'main' ? '' : '_' + id);
+const brandDocRef = id => db.collection(FIRESTORE_COLLECTION).doc(stateDocIdFor(id) + '_brand');
+const signupsRefFor = id => id === 'main' ? db.collection(SIGNUPS_COLLECTION) : db.collection(FIRESTORE_COLLECTION).doc(stateDocIdFor(id)).collection('signups');
+function brandLogoUrl() { return brandCustom ? brandCustom.url : BRAND_DEFAULT.light; }
+function brandLogoRatio() { return brandCustom ? brandCustom.ratio : BRAND_DEFAULT_RATIO; }
+
 function applyBrandLogo() {
-  const main = document.getElementById('brandLogoLight');
-  if (!main) return;
-  document.querySelectorAll('img[data-brand]').forEach(img => { if (!img.getAttribute('src')) img.src = main.src; });
+  const head = document.getElementById('brandLogo'), light = document.getElementById('brandLogoLight');
+  if (head && !BRAND_DEFAULT.header) BRAND_DEFAULT.header = head.getAttribute('src') || '';
+  if (light && !BRAND_DEFAULT.light) BRAND_DEFAULT.light = light.getAttribute('src') || '';
+  const alt = brandCustom ? tName() + ' logo' : 'Atmiya Premier League logo';
+  if (head) { head.src = brandCustom ? brandCustom.url : BRAND_DEFAULT.header; head.alt = alt; }
+  document.querySelectorAll('img[data-brand]').forEach(img => { img.src = brandLogoUrl(); img.alt = alt; });
 }
+
+// url = a PNG data URL, or null for the built-in logo. The page changes at once; the real proportions follow when decoded.
+function setBrandLogo(url) {
+  if (!url || !isSafeBrandLogo(url)) { brandCustom = null; applyBrandLogo(); return Promise.resolve(); }
+  brandCustom = { url, ratio: brandCustom && brandCustom.url === url ? brandCustom.ratio : 1 };
+  applyBrandLogo();
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => { if (brandCustom && brandCustom.url === url) brandCustom.ratio = (img.naturalWidth || 1) / (img.naturalHeight || 1); resolve(); };
+    img.onerror = () => { if (brandCustom && brandCustom.url === url) { brandCustom = null; applyBrandLogo(); } resolve(); };
+    img.src = url;
+  });
+}
+
+function subscribeBrandLogo() {
+  if (!firebaseReady || !db) return;
+  try { if (brandUnsub) brandUnsub(); } catch (e) {}
+  brandUnsub = brandDocRef(currentTournamentId).onSnapshot(snap => {
+    if (snap.metadata.hasPendingWrites) return;   // echo of our own write
+    const d = snap.exists ? (snap.data() || {}) : {};
+    const url = isSafeBrandLogo(d.logo) ? d.logo : '';
+    try { if (url) localStorage.setItem(brandCacheKey(currentTournamentId), url); else localStorage.removeItem(brandCacheKey(currentTournamentId)); } catch (e) {}
+    setBrandLogo(url || null);
+  }, err => console.warn('Could not read the tournament logo', err));
+}
+
+// Saves a tournament's logo (url = PNG data URL, or null to go back to the built-in logo): in the tournament's own document
+// and in its public form's settings. The page changes straight away when it is the tournament that is open.
+async function saveTournamentLogo(id, url) {
+  try { if (url) localStorage.setItem(brandCacheKey(id), url); else localStorage.removeItem(brandCacheKey(id)); } catch (e) {}
+  if (id === currentTournamentId) setBrandLogo(url);
+  if (!db || !firebaseReady) return true;   // local demo mode: kept on this device only
+  try {
+    const del = firebase.firestore.FieldValue.delete();
+    await Promise.all([
+      brandDocRef(id).set({ logo: url || del, updatedAt: Date.now() }, { merge: true }),
+      signupsRefFor(id).doc('_config').set({ logo: url || del }, { merge: true })
+    ]);
+    return true;
+  } catch (e) {
+    console.error('Saving the tournament logo failed', e);
+    alert('The logo is showing on this device, but it could not be saved for the other devices and the public form. Check your connection and try again.');
+    return false;
+  }
+}
+
 // Draws the logo at height h. x is the left edge, or the right edge when anchorRight is true.
 // Returns the width used (0 if the logo isn't available), so callers can place text next to it.
 function addLogoToPdf(doc, x, y, h, anchorRight) {
-  const main = document.getElementById('brandLogoLight');
-  if (!main || !main.src || main.src.indexOf('data:image/png') !== 0) return 0;
-  const w = h * BRAND_LOGO_RATIO;
+  const url = brandLogoUrl();
+  if (!url || url.indexOf('data:image/png') !== 0) return 0;
+  const w = h * brandLogoRatio();
   try {
-    doc.addImage(main.src, 'PNG', anchorRight ? x - w : x, y, w, h, 'apl-logo', 'FAST');
+    doc.addImage(url, 'PNG', anchorRight ? x - w : x, y, w, h, 'brand-logo-' + url.length, 'FAST');
   } catch (e) {
     console.warn('Could not add the logo to the PDF', e);
     return 0;
@@ -5350,12 +5504,15 @@ function maybePublishSignupConfig() {
   // For the form's "Existing" flow: name, record id and whether already registered. Never a mobile number or any other detail.
   const names = participants.filter(p => (p.fullName || '').trim()).map(p => ({ n: p.fullName.trim(), i: p.id, r: p.status === REGISTERED ? 1 : 0 }))
     .sort((a, b) => a.n.localeCompare(b.n)).slice(0, 3000);
-  const sig = JSON.stringify([categories, followups, teams, tName(), names]);
+  const logoNow = brandCustom ? brandCustom.url : '';
+  const sig = JSON.stringify([categories, followups, teams, tName(), names, logoNow.length]);
   if (sig === lastCfgSig) return;
   lastCfgSig = sig;
   clearTimeout(maybePublishSignupConfig._t);
   maybePublishSignupConfig._t = setTimeout(() => {
-    signupsRef().doc('_config').set({ categories, followups, teams, names, tournamentName: tName(), updatedAt: Date.now() }, { merge: true })   // merge keeps registrationOpen
+    const payload = { categories, followups, teams, names, tournamentName: tName(), updatedAt: Date.now() };
+    if (logoNow) payload.logo = logoNow;   // only ever added here; removing a logo is done by saveTournamentLogo
+    signupsRef().doc('_config').set(payload, { merge: true })   // merge keeps registrationOpen
       .catch(e => { lastCfgSig = ''; cfgFailAt = Date.now(); console.warn('Could not publish form options', e); });
   }, 1500);
 }
@@ -7043,7 +7200,7 @@ function setupStatsTab() {
 
 // ---------------- Which version is this? ----------------
 // The page shows its own version at the bottom, and quietly checks the website for a newer one (cached copies are common on phones).
-const APP_BUILD = 2026121507;   // YYYYMMDD + two digits
+const APP_BUILD = 2026121508;   // YYYYMMDD + two digits
 const buildLabel = b => { const t = String(b); return t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6, 8) + ' #' + parseInt(t.slice(8), 10); };
 async function checkForNewVersion() {
   if (location.protocol === 'file:') return;
@@ -7062,6 +7219,7 @@ async function checkForNewVersion() {
 
 async function init() {
   applyBrandLogo();
+  try { const cached = localStorage.getItem(brandCacheKey(currentTournamentId)); if (isSafeBrandLogo(cached)) setBrandLogo(cached); } catch (e) {}   // this tournament's logo, remembered from last time
   const bt = document.getElementById('buildTag'); if (bt) bt.textContent = 'Version ' + buildLabel(APP_BUILD);
   const lv = document.getElementById('lockVer'); if (lv) lv.textContent = 'Version ' + buildLabel(APP_BUILD);
   checkForNewVersion();
