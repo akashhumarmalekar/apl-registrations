@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026121509">
+<meta name="app-build" content="2026121512">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Anand APL 2026 - Tournament Registration</title>
 <meta name="theme-color" content="#1A2257">
@@ -163,6 +163,58 @@
   .tour-logo-btn:hover { border-color:var(--blue-b); }
   .brand-logo-preview { flex:none; width:128px; height:112px; display:flex; align-items:center; justify-content:center; border-radius:18px; background:#fff; border:1px solid var(--border); overflow:hidden; }
   .brand-logo-preview img { display:block; max-width:100%; max-height:100%; object-fit:contain; padding:8px; box-sizing:border-box; }
+  /* ---------- Fees ---------- */
+  .fees-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  #panel-fees .dash-card { margin-bottom:16px; }
+  .fee-notice { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 0 16px; padding:13px 16px; font-size:13.5px; font-weight:600; line-height:1.5; color:var(--amber); background:var(--amber-bg); border:1px solid rgba(161,92,0,.35); border-radius:var(--radius-sm); }
+  .fee-notice.info { color:var(--text); background:var(--card-2); border-color:var(--border); }
+  .fee-teams { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px; }
+  .fee-team { display:flex; flex-direction:column; gap:10px; min-width:0; padding:14px; background:var(--card-2); border:1px solid var(--border); border-radius:14px; }
+  .fee-team.sel { border-color:var(--blue-b); box-shadow:0 0 0 2px rgba(76,111,224,.22); }
+  .fee-team-head { display:flex; align-items:center; gap:10px; min-width:0; }
+  .fee-team-name { flex:1; min-width:0; padding:0; font:inherit; font-size:14.5px; font-weight:800; text-align:left; color:var(--text); background:none; border:0; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .fee-team-name:hover { color:var(--link); }
+  .fee-team-nums { display:flex; justify-content:space-between; gap:8px; font-size:12.5px; font-weight:600; color:var(--muted); }
+  .fee-team-nums b { display:inline; font-size:16px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .fee-team-nums small { display:block; font-size:12px; font-weight:700; color:var(--text); }
+  .fee-team-nums .rec b { color:var(--green); } .fee-team-nums .pen b { color:var(--amber); }
+  .fee-team-actions { display:flex; gap:6px; }
+  .fee-team-actions button { flex:1; padding:8px; font:inherit; font-size:12px; font-weight:700; color:var(--link); background:var(--card); border:1px solid var(--border); border-radius:10px; cursor:pointer; }
+  .fee-team-actions button:hover { background:var(--row-hover); }
+  .fee-filters { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 14px; }
+  .fee-filters input[type=search] { flex:1; min-width:190px; }
+  .fee-filters input[type=search], .fee-filters select { font-family:inherit; font-size:14px; padding:10px 14px; color:var(--text); background:var(--input-bg); border:1.5px solid var(--border); border-radius:12px; outline:none; transition:border-color .15s, box-shadow .15s; }
+  .fee-filters input[type=search]:focus, .fee-filters select:focus { border-color:var(--blue-b); box-shadow:var(--ring); background:var(--card); }
+  .fee-chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .fee-chip { padding:7px 14px; font:inherit; font-size:13px; font-weight:700; color:var(--muted); background:var(--card); border:1.5px solid var(--border); border-radius:999px; cursor:pointer; }
+  .fee-chip b { margin-left:4px; font-variant-numeric:tabular-nums; }
+  .fee-chip.on { color:#fff; background:var(--primary-grad); border-color:transparent; }
+  .fee-seg { display:inline-flex; border:1.5px solid var(--border); border-radius:12px; overflow:hidden; }
+  .fee-seg button { padding:8px 13px; font:inherit; font-size:12.5px; font-weight:700; color:var(--muted); background:var(--card); border:0; cursor:pointer; }
+  .fee-seg button + button { border-left:1.5px solid var(--border); }
+  .fee-seg button.on.r { color:var(--green); background:var(--green-bg); }
+  .fee-seg button.on.p { color:var(--amber); background:var(--amber-bg); }
+  .fee-amt { font-weight:700; font-variant-numeric:tabular-nums; }
+  .fee-amt-btn { padding:3px 6px; font:inherit; color:inherit; background:none; border:0; border-radius:8px; cursor:pointer; }
+  .fee-amt-btn:hover { background:var(--row-hover); text-decoration:underline; }
+  .fee-amt-btn .custom { margin-left:6px; padding:1px 7px; font-size:10.5px; font-weight:800; color:var(--blue-b); background:var(--pill-bg); border-radius:999px; }
+  .fee-choice { display:flex; gap:6px; }
+  .fee-choice button { flex:1; padding:9px; font:inherit; font-size:13px; font-weight:700; color:var(--muted); background:var(--card); border:1.5px solid var(--border); border-radius:12px; cursor:pointer; }
+  .fee-choice button.on { color:#fff; background:var(--primary-grad); border-color:transparent; }
+  .fee-share-actions { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px; }
+  .fee-export-card { width:520px; background:#fff; color:#16233F; font-family:var(--sans); }
+  .fx-sum { display:flex; gap:10px; padding:14px 24px; background:#F7F8FD; border-bottom:1px solid #E1E5F3; }
+  .fx-box { flex:1; padding:10px 14px; background:#fff; border:1px solid #E1E5F3; border-radius:12px; }
+  .fx-box b { display:block; font-family:"Sora", "Segoe UI", system-ui, sans-serif; font-size:21px; font-weight:800; }
+  .fx-box span { font-size:11.5px; font-weight:700; color:#646D96; }
+  .fx-box.rec b { color:#0E8F5F; } .fx-box.pen b { color:#A15C00; }
+  .fx-team { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 24px; font-size:14px; font-weight:800; background:#EEF1FB; border-top:1px solid #E1E5F3; }
+  .fx-team span { font-size:12px; font-weight:700; color:#646D96; }
+  .fx-row { display:flex; align-items:center; gap:10px; padding:9px 24px; font-size:14.5px; font-weight:600; background:#fff; border-bottom:1px solid #EEF0F8; }
+  .fx-row .nm { flex:1; min-width:0; } .fx-row .am { font-weight:700; font-variant-numeric:tabular-nums; }
+  .fx-pill { padding:2px 10px; font-size:11.5px; font-weight:800; border-radius:999px; }
+  .fx-pill.r { color:#0E8F5F; background:#E3F6EE; } .fx-pill.p { color:#A15C00; background:#FFF1D6; }
+  .fx-empty { padding:26px 24px; text-align:center; font-size:14px; font-weight:700; color:#646D96; }
   .tour-check { display:flex; align-items:center; gap:8px; margin:12px 0 0; font-size:13.5px; font-weight:600; color:var(--text); cursor:pointer; }
   .modal-box .tour-check input { width:auto; margin:0; }
   .icon-btn kbd { background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25); color:#fff; font-size:11px; padding:1px 6px; }
@@ -486,7 +538,7 @@
   .dash-pill.closed { --pbg:var(--red-bg); --pc:var(--red); --pb:rgba(209,38,63,.38); }
 
   /* ---------- Sign-in, roles and the Access tab ---------- */
-  html[data-role="viewer"] .tab-btn[data-tab="register"], html[data-role="viewer"] .tab-btn[data-tab="records"],
+  html[data-role="viewer"] .tab-btn[data-tab="register"], html[data-role="viewer"] .tab-btn[data-tab="records"], html[data-role="viewer"] .tab-btn[data-tab="fees"],
   html[data-role="viewer"] .tab-btn[data-tab="log"], html[data-role="viewer"] .tab-btn[data-tab="data"], html[data-role="viewer"] .tab-btn[data-tab="access"],
   html[data-role="viewer"] [data-admin] { display:none !important; }
   [data-viewer] { display:none; }
@@ -913,6 +965,28 @@
     .cmdk-overlay { padding-top:8vh; }
   }
   @media (max-width:380px) { .stat-card .value { font-size:24px; } header.top h1 { font-size:21px; } }
+  /* Fees on a phone: two team cards per row, and every player is one tight card with big Received / Pending buttons */
+  @media (max-width:760px) {
+    .fee-teams { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+    .fee-team { padding:11px; gap:8px; }
+    .fee-team-name { font-size:13px; white-space:normal; line-height:1.25; }
+    .fee-team .dteam-badge { width:32px; height:32px; font-size:11px; border-radius:10px; }
+    .fee-team-nums { font-size:11.5px; } .fee-team-nums b { font-size:15px; } .fee-team-nums small { font-size:11.5px; }
+    .fee-team-actions { flex-direction:column; } .fee-team-actions button { padding:9px 6px; }
+    .fee-filters input[type=search] { flex:1 1 100%; }
+    .fee-filters select { flex:1 1 calc(50% - 5px); min-width:0; }
+    table.data.fee-table tr { display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center; padding:12px 14px; margin-bottom:8px; }
+    table.data.fee-table td { display:block; width:auto; padding:0; text-align:left; font-size:14px; border:0 !important; }
+    table.data.fee-table td::before { content:none; }
+    table.data.fee-table td[data-label="#"], table.data.fee-table td.fee-none { display:none; }
+    table.data.fee-table td[data-label="Player"] { grid-column:1; grid-row:1; font-size:15px; }
+    table.data.fee-table td[data-label="Team"] { grid-column:1; grid-row:2; font-size:12.5px; color:var(--muted); }
+    table.data.fee-table td[data-label="Fee"] { grid-column:2; grid-row:1 / span 2; text-align:right; }
+    table.data.fee-table td[data-label="Status"] { grid-column:1 / -1; grid-row:3; margin-top:10px; }
+    table.data.fee-table td[data-label="Status"] .fee-seg { display:flex; }
+    table.data.fee-table td[data-label="Status"] .fee-seg button { flex:1; padding:12px 8px; font-size:14px; }
+    table.data.fee-table td[data-label="Received on"] { grid-column:1 / -1; grid-row:4; margin-top:6px; font-size:12px; color:var(--muted); }
+  }
   @media (min-width:641px) {
     table.records td:nth-child(1), table.records td:nth-child(2) { min-width:200px; }
     table.records td:nth-child(3) { min-width:120px; }
@@ -1164,6 +1238,7 @@
     </div>
     <div class="nav-group" role="group" aria-labelledby="navG2">
       <div class="nav-label" id="navG2"><span>Manage</span></div>
+      <button class="tab-btn" data-tab="fees"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M2 10h20"/><path d="M16 15h2"/></svg><span class="nav-text">Fees</span></button>
       <button class="tab-btn" data-tab="records"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span class="nav-text">Data</span></button>
       <button class="tab-btn" data-tab="qr"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v1"/></svg><span class="nav-text">QR Sign-ups</span><span class="tab-badge" id="qrBadge" hidden>0</span></button>
       <button class="tab-btn" data-tab="log"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="nav-text">Log</span></button>
@@ -1459,6 +1534,30 @@
       <button type="button" class="dash-pill open" id="dashQr" title="Open the QR tab" hidden></button>
     </div>
     <div id="dashBody"></div>
+  </section>
+
+  <section class="panel" id="panel-fees">
+    <div class="dash-head">
+      <div><h2>Fees</h2><div class="dmeta" id="feesMeta"></div></div>
+      <div class="fees-actions">
+        <button type="button" class="btn" id="feesSharePending">Share pending</button>
+        <button type="button" class="btn" id="feesShareReceived">Share received</button>
+        <button type="button" class="btn primary" id="feesShareMore">Share / export&hellip;</button>
+      </div>
+    </div>
+    <div id="feesNotice"></div>
+    <div class="dash-kpis" id="feesKpis"></div>
+    <div class="dash-card s12"><h3>Teams</h3><p class="dc-sub">Tap a team name to show only its players below.</p><div class="fee-teams" id="feesTeams"></div></div>
+    <div class="dash-card s12">
+      <h3>Players</h3><p class="dc-sub">Tap Received or Pending for each player. Tap a fee amount to set a different amount for that player.</p>
+      <div class="fee-filters">
+        <input type="search" id="feeSearch" placeholder="Search player, team or followup" autocomplete="off">
+        <div class="fee-chips" id="feeChips"></div>
+        <select id="feeTeamSel" aria-label="Team"><option value="">All teams</option></select>
+        <select id="feeSort" aria-label="Sort"><option value="team">Sort: Team</option><option value="name">Sort: Name</option><option value="status">Sort: Pending first</option></select>
+      </div>
+      <div id="feesTable"></div>
+    </div>
   </section>
 
   <section class="panel" id="panel-data">
@@ -2146,6 +2245,7 @@ async function loadState() {
   const docRef = db.collection(FIRESTORE_COLLECTION).doc(currentStateDocId());
   subscribeTeamLogos();
   subscribeBrandLogo();
+  subscribeFees();
   try {
     const snap = await docRef.get();
     if (snap.exists) {
@@ -2578,6 +2678,444 @@ function renderLog() {
   </tbody></table>`;
 }
 
+// ---------------- Fees ----------------
+// Fee tracking: one fee amount per tournament, and for every registered player Received or Pending. Received amounts are
+// counted. The records live in their own document (<state doc>_fees) that only admins can read, so viewers never see money.
+const FEE_CURRENCY = '\u20B9';
+const feeNum = v => { const n = Number(v); return Number.isFinite(n) && n >= 0 && n <= 10000000 ? Math.round(n * 100) / 100 : null; };
+const inr = n => FEE_CURRENCY + (Number(n) || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const rsPdf = n => 'Rs. ' + (Number(n) || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });   // the PDF font has no rupee sign
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : (many || one + 's'));
+
+let feeData = { amount: 0, entries: {} };   // entries: player id -> { s: 'received' | 'pending', a?: custom amount, t?: when received (ms), by?: who marked it }
+let feesUnsub = null, feesLoaded = false, feesError = '';
+let feeFilter = { q: '', status: 'all', team: '', sort: 'team' };
+const feeDocRef = () => db.collection(FIRESTORE_COLLECTION).doc(currentStateDocId() + '_fees');
+const feeKey = id => encodeURIComponent(String(id)).replace(/\./g, '%2E');
+const feeUnkey = k => { try { return decodeURIComponent(k); } catch (e) { return k; } };
+const feeLocalKey = () => 'anandAplFees' + tournamentSuffix();
+
+function cleanFeeEntry(e) {
+  if (!e || typeof e !== 'object') return null;
+  const out = { s: e.s === 'received' ? 'received' : 'pending' };
+  if (e.a !== undefined && e.a !== null && feeNum(e.a) !== null) out.a = feeNum(e.a);
+  if (Number.isFinite(Number(e.t)) && Number(e.t) > 0) out.t = Number(e.t);
+  if (typeof e.by === 'string' && e.by) out.by = e.by.slice(0, 80);
+  return out;
+}
+function cleanFeeData(d) {
+  const out = { amount: feeNum(d && d.amount) || 0, entries: {} };
+  const src = d && d.entries && typeof d.entries === 'object' ? d.entries : {};
+  Object.keys(src).forEach(k => { const e = cleanFeeEntry(src[k]); if (e) out.entries[feeUnkey(k)] = e; });
+  return out;
+}
+
+function subscribeFees() {
+  if (!isAdmin() || feesUnsub) return;
+  if (!db || !firebaseReady) {   // local demo mode: kept on this device only
+    try { const raw = JSON.parse(localStorage.getItem(feeLocalKey()) || 'null'); if (raw) feeData = cleanFeeData({ amount: raw.amount, entries: Object.fromEntries(Object.entries(raw.entries || {}).map(([k, v]) => [feeKey(k), v])) }); } catch (e) {}
+    feesLoaded = true; renderFees(); return;
+  }
+  feesUnsub = feeDocRef().onSnapshot(snap => {
+    feeData = cleanFeeData(snap.exists ? (snap.data() || {}) : {});
+    feesLoaded = true; feesError = '';
+    renderFees(); try { renderDashboard(); } catch (e) {}
+  }, err => {
+    console.warn('Could not read the fee records', err);
+    feesError = 'The fee records could not be loaded. Publish the updated Firestore rules (firestore.rules), then refresh.';
+    feesLoaded = true; renderFees();
+  });
+}
+
+// patch: { amount?: number, entries?: { playerId: { s, a, t, by } } } where null removes a field.
+// The page changes at once; the save follows (and the live listener corrects anything that did not save).
+async function saveFees(amount, entryPatches) {
+  if (!isAdmin()) return false;
+  const del = (db && firebaseReady) ? firebase.firestore.FieldValue.delete() : null;
+  const payload = { updatedAt: Date.now() };
+  if (amount !== undefined) { feeData.amount = amount; payload.amount = amount; }
+  if (entryPatches) {
+    payload.entries = {};
+    Object.keys(entryPatches).forEach(id => {
+      const cur = Object.assign({}, feeData.entries[id] || {});
+      const o = {};
+      Object.entries(entryPatches[id]).forEach(([k, v]) => { if (v === null) { delete cur[k]; o[k] = del; } else { cur[k] = v; o[k] = v; } });
+      if (cur.s !== 'received') cur.s = 'pending';
+      if (cur.s === 'pending' && cur.a === undefined) { delete feeData.entries[id]; payload.entries[feeKey(id)] = del; }   // nothing worth keeping
+      else { feeData.entries[id] = cur; payload.entries[feeKey(id)] = o; }
+    });
+  }
+  renderFees(); try { renderDashboard(); } catch (e) {}
+  if (!db || !firebaseReady) {
+    try { localStorage.setItem(feeLocalKey(), JSON.stringify(feeData)); } catch (e) {}
+    return true;
+  }
+  try { await feeDocRef().set(payload, { merge: true }); return true; }
+  catch (e) {
+    console.error('Saving the fee records failed', e);
+    alert('The change could not be saved. Check your connection and try again.');
+    return false;
+  }
+}
+
+function setFeeAmount(n) { return saveFees(n, null); }
+function setFeeStatus(ids, status) {
+  const now = Date.now(), by = (currentUser && currentUser.name) || null, patches = {};
+  ids.forEach(id => { patches[id] = status === 'received' ? { s: 'received', t: now, by } : { s: 'pending', t: null, by: null }; });
+  return saveFees(undefined, patches);
+}
+function setFeeCustom(id, amountOrNull) { return saveFees(undefined, { [id]: { a: amountOrNull } }); }
+
+// ---- figures ----
+function feeRows() {
+  const names = {};
+  const display = raw => { const c = cleanTeam(raw); if (!c) return 'No team'; const k = c.toLowerCase(); return names[k] || (names[k] = c); };
+  return participants.filter(p => p.status === REGISTERED).map(p => {
+    const e = feeData.entries[p.id] || null;
+    const custom = e && e.a !== undefined ? e.a : null;
+    return { id: p.id, name: p.fullName, teamName: display(p.team), followup: (p.followup || '').trim(), mobile: (p.mobile || '').trim(),
+      amount: custom !== null ? custom : feeData.amount, custom: custom !== null,
+      status: e && e.s === 'received' ? 'received' : 'pending', at: (e && e.t) || 0, by: (e && e.by) || '' };
+  });
+}
+function feeTotals(rows) {
+  const t = { n: rows.length, rn: 0, ra: 0, pn: 0, pa: 0, expected: 0 };
+  rows.forEach(r => { if (r.status === 'received') { t.rn++; t.ra += r.amount; } else { t.pn++; t.pa += r.amount; } });
+  t.expected = t.ra + t.pa; t.ra = Math.round(t.ra * 100) / 100; t.pa = Math.round(t.pa * 100) / 100; t.expected = Math.round(t.expected * 100) / 100;
+  return t;
+}
+function feeGroups(rows) {
+  const map = new Map();
+  rows.forEach(r => { const k = r.teamName.toLowerCase(); if (!map.has(k)) map.set(k, { key: k, name: r.teamName, rows: [] }); map.get(k).rows.push(r); });
+  const list = Array.from(map.values());
+  list.forEach(g => g.rows.sort((a, b) => a.name.localeCompare(b.name)));
+  return list.sort((a, b) => (a.name === 'No team') - (b.name === 'No team') || a.name.localeCompare(b.name));
+}
+// money received from people who are no longer registered (cancelled or removed): never lost from the books
+function feeOrphans() {
+  const reg = new Set(participants.filter(p => p.status === REGISTERED).map(p => p.id)), out = [];
+  Object.keys(feeData.entries).forEach(id => {
+    const e = feeData.entries[id];
+    if (e.s !== 'received' || reg.has(id)) return;
+    const p = participants.find(x => x.id === id);
+    out.push({ id, name: p ? p.fullName : '(removed player)', amount: e.a !== undefined ? e.a : feeData.amount });
+  });
+  return out;
+}
+const feeSelect = (what, teamKey) => {
+  const all = feeRows().filter(r => !teamKey || r.teamName.toLowerCase() === teamKey);
+  return { all, sel: all.filter(r => what === 'both' || r.status === what) };
+};
+const feeWhen = ms => ms ? new Date(ms).toLocaleDateString([], { day: 'numeric', month: 'short' }) : '';
+
+// ---- the Fees tab ----
+function renderFees() {
+  const panel = document.getElementById('panel-fees');
+  if (panel && isAdmin() && panel.classList.contains('active')) drawFees();
+}
+function drawFees() {
+  const rows = feeRows(), T = feeTotals(rows), groups = feeGroups(rows), orphans = feeOrphans();
+  const meta = $id('feesMeta'); if (meta) meta.textContent = tName() + ' \u00b7 ' + plural(rows.length, 'registered player');
+  // notices
+  let notice = '';
+  if (feesError) notice = `<div class="fee-notice">${escapeHtml(feesError)}</div>`;
+  else if (!feesLoaded) notice = '<div class="fee-notice info">Loading the fee records\u2026</div>';
+  else if (!feeData.amount && !rows.some(r => r.custom)) notice = '<div class="fee-notice info"><span><b>Set the fee amount</b> to start tracking. Then mark each player Received or Pending.</span><button type="button" class="btn primary small" data-fee-act="amount">Set fee amount</button></div>';
+  if (orphans.length) {
+    const sum = orphans.reduce((n, o) => n + o.amount, 0);
+    notice += `<div class="fee-notice"><span><b>${inr(sum)}</b> was received from ${plural(orphans.length, 'player')} who ${orphans.length === 1 ? 'is' : 'are'} no longer registered: ${escapeHtml(orphans.map(o => o.name).join(', '))}. ${orphans.length === 1 ? 'It is' : 'These are'} not in the totals below.</span></div>`;
+  }
+  $id('feesNotice').innerHTML = notice;
+  // headline numbers
+  const pct = T.expected ? Math.round(T.ra / T.expected * 1000) / 10 : 0;
+  const kpi = (label, value, sub, color, hero) => `<div class="dkpi${hero ? ' hero' : ''}"${color ? ` style="--dk:${color}"` : ''}><div class="dk-label">${label}</div><div class="dk-value">${value}</div><div class="dk-sub">${sub}</div></div>`;
+  $id('feesKpis').innerHTML =
+      kpi('Fee per player', inr(feeData.amount), '<button type="button" class="dash-link" data-fee-act="amount">Change amount</button>', 'linear-gradient(180deg,#4C6FE0,#2B3C9E)')
+    + kpi('Received', T.rn, `${inr(T.ra)} collected`, 'linear-gradient(180deg,#34D399,#0E8F5F)')
+    + kpi('Pending', T.pn, `${inr(T.pa)} to collect`, 'linear-gradient(180deg,#FFB547,#F86818)')
+    + kpi('Collected', pct + '%', `${inr(T.ra)} of ${inr(T.expected)}`, '', true);
+  // teams
+  const sel = feeFilter.team;
+  $id('feesTeams').innerHTML = groups.length ? groups.map(g => {
+    const gt = feeTotals(g.rows), gp = gt.expected ? Math.round(gt.ra / gt.expected * 100) : 0, logo = g.name === 'No team' ? '' : teamLogoFor(g.name);
+    return `<div class="fee-team${sel === g.key ? ' sel' : ''}"><div class="fee-team-head">`
+      + `<span class="dteam-badge${logo ? ' has-logo' : ''}">${logo ? `<img src="${logo}" alt="">` : escapeHtml(g.name === 'No team' ? '\u2013' : teamInitials(g.name))}</span>`
+      + `<button type="button" class="fee-team-name" data-fee-team="${escapeHtml(g.key)}" title="Show only ${escapeHtml(g.name)}">${escapeHtml(g.name)}</button></div>`
+      + `<div class="dbar-track"><div class="dbar-fill" style="width:${gp}%;--dc:var(--green)"></div></div>`
+      + `<div class="fee-team-nums"><div class="rec"><b>${gt.rn}</b> received<small>${inr(gt.ra)}</small></div><div class="pen"><b>${gt.pn}</b> pending<small>${inr(gt.pa)}</small></div></div>`
+      + `<div class="fee-team-actions">${gt.pn ? `<button type="button" data-fee-teamall="${escapeHtml(g.key)}">Mark all received</button>` : ''}<button type="button" data-fee-teamshare="${escapeHtml(g.key)}">Share</button></div></div>`;
+  }).join('') : '<div class="dash-empty">No registered players yet.</div>';
+  // filter bar
+  const chip = (k, label, n) => `<button type="button" class="fee-chip${feeFilter.status === k ? ' on' : ''}" data-fee-filter="${k}">${label} <b>${n}</b></button>`;
+  $id('feeChips').innerHTML = chip('all', 'All', T.n) + chip('pending', 'Pending', T.pn) + chip('received', 'Received', T.rn);
+  const ts = $id('feeTeamSel'), keep = feeFilter.team;
+  ts.innerHTML = '<option value="">All teams</option>' + groups.map(g => `<option value="${escapeHtml(g.key)}">${escapeHtml(g.name)}</option>`).join('');
+  ts.value = groups.some(g => g.key === keep) ? keep : ''; feeFilter.team = ts.value;
+  drawFeesTable(rows);
+}
+function drawFeesTable(rowsIn) {
+  const rows = rowsIn || feeRows();
+  const q = feeFilter.q.trim().toLowerCase();
+  let list = rows.filter(r => (feeFilter.status === 'all' || r.status === feeFilter.status)
+    && (!feeFilter.team || r.teamName.toLowerCase() === feeFilter.team)
+    && (!q || r.name.toLowerCase().includes(q) || r.teamName.toLowerCase().includes(q) || r.followup.toLowerCase().includes(q) || r.mobile.includes(q)));
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  if (feeFilter.sort === 'name') list.sort(byName);
+  else if (feeFilter.sort === 'status') list.sort((a, b) => (a.status === 'received') - (b.status === 'received') || a.teamName.localeCompare(b.teamName) || byName(a, b));
+  else list.sort((a, b) => (a.teamName === 'No team') - (b.teamName === 'No team') || a.teamName.localeCompare(b.teamName) || byName(a, b));
+  const wrap = $id('feesTable'), S = feeTotals(list);
+  if (!list.length) { wrap.innerHTML = `<div class="dash-empty">${rows.length ? 'No players match this filter.' : 'No registered players yet.'}</div>`; return; }
+  const body = list.map((r, i) => `<tr>
+    <td data-label="#">${i + 1}</td>
+    <td data-label="Player"><b>${escapeHtml(r.name)}</b></td>
+    <td data-label="Team">${escapeHtml(r.teamName)}</td>
+    <td data-label="Fee"><button type="button" class="fee-amt-btn" data-fee-custom="${escapeHtml(r.id)}" title="Set a different amount for this player"><span class="fee-amt">${inr(r.amount)}</span>${r.custom ? '<span class="custom">custom</span>' : ''}</button></td>
+    <td data-label="Status"><div class="fee-seg" role="group" aria-label="Fee status of ${escapeHtml(r.name)}"><button type="button" class="r${r.status === 'received' ? ' on' : ''}" data-fee-set="received" data-id="${escapeHtml(r.id)}">Received</button><button type="button" class="p${r.status === 'pending' ? ' on' : ''}" data-fee-set="pending" data-id="${escapeHtml(r.id)}">Pending</button></div></td>
+    <td data-label="Received on"${r.status === 'received' && r.at ? '' : ' class="fee-none"'}>${r.status === 'received' && r.at ? escapeHtml(feeWhen(r.at) + (r.by ? ' \u00b7 ' + r.by : '')) : '\u2014'}</td></tr>`).join('');
+  wrap.innerHTML = `<div style="overflow-x:auto"><table class="data fee-table"><thead><tr><th>#</th><th>Player</th><th>Team</th><th>Fee</th><th>Status</th><th>Received on</th></tr></thead><tbody>${body}</tbody></table></div>`
+    + `<p class="dteams-note">Showing ${list.length} of ${rows.length} \u00b7 received ${S.rn} (${inr(S.ra)}) \u00b7 pending ${S.pn} (${inr(S.pa)})</p>`;
+}
+
+// ---- dialogs ----
+function openFeeAmountModal() {
+  if (!isAdmin()) return;
+  openModal(`
+    <h3>Fee per player</h3>
+    <p class="desc" style="margin:0 0 14px;">This amount applies to every registered player. You can still set a different amount for one player by tapping their fee in the list.</p>
+    <label class="team-edit-label" for="feeAmountInput">Amount (${FEE_CURRENCY})</label>
+    <input type="number" id="feeAmountInput" inputmode="decimal" min="0" step="1" value="${feeData.amount || ''}" placeholder="e.g. 500">
+    <div class="modal-error" id="feeAmountError"></div>
+    <div class="btn-row"><button class="btn primary" id="feeAmountSave">Save</button><button class="btn" id="feeAmountCancel">Cancel</button></div>`);
+  const input = $id('feeAmountInput'), err = $id('feeAmountError');
+  const submit = () => {
+    const n = feeNum(input.value);
+    if (input.value.trim() === '' || n === null) { err.textContent = 'Enter an amount (0 or more).'; err.style.display = 'block'; input.focus(); return; }
+    closeModal(); setFeeAmount(n);
+  };
+  $id('feeAmountSave').addEventListener('click', submit);
+  $id('feeAmountCancel').addEventListener('click', closeModal);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+  input.focus(); input.select();
+}
+function openFeeCustomModal(id) {
+  if (!isAdmin()) return;
+  const r = feeRows().find(x => x.id === id); if (!r) return;
+  openModal(`
+    <h3>Fee for ${escapeHtml(r.name)}</h3>
+    <p class="desc" style="margin:0 0 14px;">Standard fee: <b>${inr(feeData.amount)}</b>. Enter a different amount for this player, or leave it empty to use the standard fee.</p>
+    <label class="team-edit-label" for="feeCustomInput">Amount (${FEE_CURRENCY})</label>
+    <input type="number" id="feeCustomInput" inputmode="decimal" min="0" step="1" value="${r.custom ? r.amount : ''}" placeholder="${feeData.amount || 'standard fee'}">
+    <div class="modal-error" id="feeCustomError"></div>
+    <div class="btn-row"><button class="btn primary" id="feeCustomSave">Save</button><button class="btn" id="feeCustomCancel">Cancel</button></div>`);
+  const input = $id('feeCustomInput'), err = $id('feeCustomError');
+  const submit = () => {
+    const raw = input.value.trim(), n = feeNum(raw);
+    if (raw !== '' && n === null) { err.textContent = 'Enter an amount (0 or more), or leave it empty.'; err.style.display = 'block'; input.focus(); return; }
+    closeModal(); setFeeCustom(id, raw === '' ? null : n);
+  };
+  $id('feeCustomSave').addEventListener('click', submit);
+  $id('feeCustomCancel').addEventListener('click', closeModal);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+  input.focus(); input.select();
+}
+
+// ---- sharing ----
+function feeTitle(what) { return what === 'pending' ? 'Fees pending' : what === 'received' ? 'Fees received' : 'Fee report'; }
+function feeShareText(what, teamKey) {
+  const { all, sel } = feeSelect(what, teamKey), T = feeTotals(all);
+  const L = [`*${tName()} \u2013 ${feeTitle(what)}*`];
+  if (teamKey && all[0]) L.push(`Team: ${all[0].teamName}`);
+  if (feeData.amount > 0) L.push(`Fee per player: ${inr(feeData.amount)}`);
+  if (what !== 'pending') L.push(`Received: ${plural(T.rn, 'player')} \u00b7 ${inr(T.ra)}`);
+  if (what !== 'received') L.push(`Pending: ${plural(T.pn, 'player')} \u00b7 ${inr(T.pa)}`);
+  if (what === 'both') L.push(`Total expected: ${inr(T.expected)}`);
+  feeGroups(sel).forEach(g => {
+    const gt = feeTotals(g.rows);
+    const head = what === 'pending' ? `${gt.pn} pending \u00b7 ${inr(gt.pa)}` : what === 'received' ? `${gt.rn} received \u00b7 ${inr(gt.ra)}`
+      : `${gt.rn} received (${inr(gt.ra)}) \u00b7 ${gt.pn} pending (${inr(gt.pa)})`;
+    L.push('', `*${g.name}* \u2014 ${head}`);
+    g.rows.forEach((r, i) => L.push(what === 'both' ? `${r.status === 'received' ? '\u2705' : '\u23F3'} ${r.name} \u2013 ${inr(r.amount)}` : `${i + 1}. ${r.name} \u2013 ${inr(r.amount)}`));
+  });
+  if (!sel.length) L.push('', what === 'pending' ? 'No pending fees \uD83C\uDF89' : 'Nothing to show yet.');
+  return L.join('\n');
+}
+function feeExportCardHtml(what, teamKey) {
+  const { all, sel } = feeSelect(what, teamKey), T = feeTotals(all), logo = brandLogoUrl();
+  const label = teamKey && all[0] ? all[0].teamName : 'All teams';
+  const boxes = (what !== 'pending' ? `<div class="fx-box rec"><b>${inr(T.ra)}</b><span>${plural(T.rn, 'player')} received</span></div>` : '')
+    + (what !== 'received' ? `<div class="fx-box pen"><b>${inr(T.pa)}</b><span>${plural(T.pn, 'player')} pending</span></div>` : '');
+  const groups = feeGroups(sel).map(g => {
+    const gt = feeTotals(g.rows);
+    const head = what === 'pending' ? `${gt.pn} \u00b7 ${inr(gt.pa)}` : what === 'received' ? `${gt.rn} \u00b7 ${inr(gt.ra)}` : `${gt.rn} received \u00b7 ${gt.pn} pending`;
+    return `<div class="fx-team">${escapeHtml(g.name)}<span>${head}</span></div>`
+      + g.rows.map(r => `<div class="fx-row"><div class="nm">${escapeHtml(r.name)}</div><div class="am">${inr(r.amount)}</div>${what === 'both' ? `<span class="fx-pill ${r.status === 'received' ? 'r' : 'p'}">${r.status === 'received' ? 'Received' : 'Pending'}</span>` : ''}</div>`).join('');
+  }).join('');
+  return `<div class="fee-export-card">
+    <div class="tx-head${logo ? ' has-logo' : ''}">${logo ? `<img class="tx-logo" src="${logo}" alt="">` : ''}<div class="tx-tourn">${escapeHtml(tName())}</div><div class="tx-team">${feeTitle(what)}</div><div class="tx-count">${escapeHtml(label)}</div></div>
+    <div class="tx-strip"></div>
+    <div class="fx-sum">${boxes}</div>
+    ${groups || `<div class="fx-empty">${what === 'pending' ? 'No pending fees \uD83C\uDF89' : 'Nothing to show yet.'}</div>`}
+    <div class="tx-foot"></div></div>`;
+}
+async function shareFeeImage(what, teamKey) {
+  const { sel } = feeSelect(what, teamKey);
+  if (!sel.length && what !== 'pending') { alert('Nothing to share for this selection.'); return; }
+  const sandbox = document.createElement('div');
+  sandbox.innerHTML = feeExportCardHtml(what, teamKey);
+  const T = feeTotals(feeSelect(what, teamKey).all);
+  const caption = feeShareText(what, teamKey).split('\n').slice(0, 5).join('\n').replace(/\*/g, '');
+  await captureAndShareCard(sandbox, `${tSlug()}_${what === 'both' ? 'fees' : 'fees_' + what}${teamKey ? '_' + teamKey.replace(/[^a-z0-9]+/g, '_') : ''}.png`, `${feeTitle(what)} - ${tName()}`, caption);
+}
+function feeFileBase(what, teamKey) { return `${tSlug()}_${what === 'both' ? 'fees' : 'fees_' + what}${teamKey ? '_' + teamKey.replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') : ''}`; }
+
+function downloadFeesPdf(what, teamKey) {
+  const { all, sel } = feeSelect(what, teamKey);
+  if (!sel.length) { alert('Nothing to export for this selection.'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  if (typeof doc.autoTable !== 'function') { alert('Could not generate the PDF - the table library failed to load. Check your internet connection and try again.'); return; }
+  const mx = 40, pageH = doc.internal.pageSize.getHeight(), T = feeTotals(all);
+  let y = 50;
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text(tName().toUpperCase(), mx, y);
+  y += 20; doc.setFontSize(12); doc.setTextColor(120, 100, 40);
+  doc.text(feeTitle(what) + (teamKey && all[0] ? ' - ' + all[0].teamName : ''), mx, y);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(100, 100, 100);
+  doc.text('Prepared ' + new Date().toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' }) + (feeData.amount > 0 ? '   |   Fee per player: ' + rsPdf(feeData.amount) : ''), mx, y + 14);
+  doc.setTextColor(0, 0, 0);
+  addLogoToPdf(doc, doc.internal.pageSize.getWidth() - mx, 26, 54, true);
+  y += 28;
+  // totals
+  const sumBody = [];
+  if (what !== 'pending') sumBody.push(['Received', String(T.rn), rsPdf(T.ra)]);
+  if (what !== 'received') sumBody.push(['Pending', String(T.pn), rsPdf(T.pa)]);
+  if (what === 'both') sumBody.push(['Total expected', String(T.n), rsPdf(T.expected)]);
+  doc.autoTable({ head: [['', 'Players', 'Amount']], body: sumBody, startY: y, margin: { left: mx, right: mx }, tableWidth: 300, theme: 'grid',
+    headStyles: { fillColor: [22, 35, 63], textColor: 255, fontStyle: 'bold' }, styles: { fontSize: 10, cellPadding: 5 }, columnStyles: { 0: { fontStyle: 'bold' } } });
+  y = doc.lastAutoTable.finalY + 22;
+  // team by team
+  feeGroups(sel).forEach(g => {
+    if (y + 70 + Math.min(g.rows.length, 4) * 22 > pageH - 40) { doc.addPage(); y = 50; }   // a team starts with its heading and at least a few rows
+    const gt = feeTotals(g.rows);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(22, 35, 63);
+    doc.text(g.name, mx, y + 12);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(100, 100, 100);
+    doc.text(what === 'pending' ? `${gt.pn} pending - ${rsPdf(gt.pa)}` : what === 'received' ? `${gt.rn} received - ${rsPdf(gt.ra)}` : `${gt.rn} received (${rsPdf(gt.ra)})  |  ${gt.pn} pending (${rsPdf(gt.pa)})`, mx, y + 25);
+    doc.setTextColor(0, 0, 0);
+    doc.autoTable({
+      head: [['#', 'Player', 'Followup', 'Fee', 'Status', 'Received on']],
+      body: g.rows.map((r, i) => [String(i + 1), r.name, r.followup, rsPdf(r.amount), r.status === 'received' ? 'Received' : 'Pending', r.status === 'received' && r.at ? feeWhen(r.at) : '']),
+      startY: y + 32, margin: { left: mx, right: mx }, theme: 'grid',
+      headStyles: { fillColor: [22, 35, 63], textColor: 255, fontStyle: 'bold' }, styles: { fontSize: 10, cellPadding: 5 }, columnStyles: { 0: { cellWidth: 28 }, 3: { halign: 'right' } },
+      didParseCell: d => { if (d.section === 'body' && d.column.index === 4) { d.cell.styles.fontStyle = 'bold'; d.cell.styles.textColor = d.cell.raw === 'Received' ? [14, 143, 95] : [161, 92, 0]; } }
+    });
+    y = doc.lastAutoTable.finalY + 26;
+  });
+  doc.save(feeFileBase(what, teamKey) + '.pdf');
+}
+function downloadFeesXlsx(what, teamKey) {
+  const { all, sel } = feeSelect(what, teamKey);
+  if (!sel.length) { alert('Nothing to export for this selection.'); return; }
+  const wb = XLSX.utils.book_new();
+  const header = ['#', 'Player', 'Team', 'Followup', 'Mobile', 'Fee (INR)', 'Status', 'Received on', 'Marked by'];
+  const rows = [];
+  feeGroups(sel).forEach(g => g.rows.forEach(r => rows.push([rows.length + 1, r.name, r.teamName, r.followup, r.mobile, r.amount, r.status === 'received' ? 'Received' : 'Pending', r.status === 'received' && r.at ? new Date(r.at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }) : '', r.status === 'received' ? r.by : ''])));
+  XLSX.utils.book_append_sheet(wb, sheetFromRows(header, rows), 'Fees');
+  const sumHead = ['Team', 'Players', 'Received', 'Received amount (INR)', 'Pending', 'Pending amount (INR)'];
+  const sumRows = feeGroups(all).map(g => { const t = feeTotals(g.rows); return [g.name, t.n, t.rn, t.ra, t.pn, t.pa]; });
+  const T = feeTotals(all); sumRows.push(['Total', T.n, T.rn, T.ra, T.pn, T.pa]);
+  XLSX.utils.book_append_sheet(wb, sheetFromRows(sumHead, sumRows), 'Team summary');
+  XLSX.writeFile(wb, feeFileBase(what, teamKey) + '.xlsx');
+}
+
+function openFeeShareModal(preset) {
+  if (!isAdmin()) return;
+  preset = preset || {};
+  let what = preset.what || 'both', team = preset.team || '';
+  const groups = feeGroups(feeRows());
+  openModal(`
+    <h3>Share fee report</h3>
+    <span class="team-edit-label">What to include</span>
+    <div class="fee-choice" id="feeShareWhat">
+      <button type="button" data-what="pending">Pending</button><button type="button" data-what="received">Received</button><button type="button" data-what="both">Both</button>
+    </div>
+    <label class="team-edit-label" for="feeShareTeam" style="margin-top:14px;">Team</label>
+    <select id="feeShareTeam"><option value="">All teams</option>${groups.map(g => `<option value="${escapeHtml(g.key)}">${escapeHtml(g.name)}</option>`).join('')}</select>
+    <p class="team-logo-hint" id="feeShareSummary"></p>
+    <div class="fee-share-actions">
+      <button type="button" class="btn primary" id="feeShText">Share on WhatsApp</button>
+      <button type="button" class="btn" id="feeShCopy">Copy text</button>
+      <button type="button" class="btn" id="feeShImg">Share as image</button>
+      <button type="button" class="btn" id="feeShPdf">Download PDF</button>
+      <button type="button" class="btn" id="feeShXls">Download Excel</button>
+    </div>
+    <div class="btn-row"><button class="btn" id="feeShClose" style="margin-left:auto;">Close</button></div>`);
+  const sel = $id('feeShareTeam'); sel.value = groups.some(g => g.key === team) ? team : ''; team = sel.value;
+  const refresh = () => {
+    document.querySelectorAll('#feeShareWhat button').forEach(b => b.classList.toggle('on', b.dataset.what === what));
+    const { all, sel: chosen } = feeSelect(what, team), T = feeTotals(chosen);
+    $id('feeShareSummary').textContent = chosen.length
+      ? `${plural(chosen.length, 'player')} \u00b7 ${what === 'pending' ? inr(T.pa) + ' pending' : what === 'received' ? inr(T.ra) + ' received' : inr(T.ra) + ' received, ' + inr(T.pa) + ' pending'}${team && all[0] ? ' \u00b7 ' + all[0].teamName : ''}`
+      : (what === 'pending' ? 'No pending fees for this selection.' : 'Nothing to share for this selection.');
+    if (chosen.length > 30) $id('feeShareSummary').textContent += '  Tip: a long list makes a very tall image. Use the PDF, or pick one team.';
+    ['feeShText', 'feeShCopy', 'feeShImg', 'feeShPdf', 'feeShXls'].forEach(id => { $id(id).disabled = !chosen.length && !(id === 'feeShText' || id === 'feeShCopy' || id === 'feeShImg') ; });
+  };
+  refresh();
+  document.querySelectorAll('#feeShareWhat button').forEach(b => b.addEventListener('click', () => { what = b.dataset.what; refresh(); }));
+  sel.addEventListener('change', () => { team = sel.value; refresh(); });
+  $id('feeShText').addEventListener('click', () => shareText(feeShareText(what, team)));
+  $id('feeShCopy').addEventListener('click', async () => {
+    const b = $id('feeShCopy');
+    try { await navigator.clipboard.writeText(feeShareText(what, team)); b.textContent = 'Copied \u2713'; setTimeout(() => { b.textContent = 'Copy text'; }, 1800); }
+    catch (e) { window.prompt('Copy this text:', feeShareText(what, team)); }
+  });
+  $id('feeShImg').addEventListener('click', async () => { const b = $id('feeShImg'); b.disabled = true; b.textContent = 'Preparing\u2026'; try { await shareFeeImage(what, team); } finally { b.disabled = false; b.textContent = 'Share as image'; } });
+  $id('feeShPdf').addEventListener('click', () => downloadFeesPdf(what, team));
+  $id('feeShXls').addEventListener('click', () => downloadFeesXlsx(what, team));
+  $id('feeShClose').addEventListener('click', closeModal);
+}
+
+function setupFeesTab() {
+  const panel = $id('panel-fees');
+  if (!panel) return;
+  const tabBtn = document.querySelector('.tab-btn[data-tab="fees"]');
+  if (tabBtn) tabBtn.addEventListener('click', () => { if (isAdmin()) { subscribeFees(); drawFees(); } });
+  panel.addEventListener('click', e => {
+    if (!isAdmin()) return;
+    const t = e.target.closest('[data-fee-set],[data-fee-act],[data-fee-custom],[data-fee-team],[data-fee-teamall],[data-fee-teamshare],[data-fee-filter]');
+    if (!t) return;
+    if (t.dataset.feeSet) { setFeeStatus([t.dataset.id], t.dataset.feeSet); return; }
+    if (t.dataset.feeAct === 'amount') { openFeeAmountModal(); return; }
+    if (t.dataset.feeCustom) { openFeeCustomModal(t.dataset.feeCustom); return; }
+    if (t.dataset.feeTeam !== undefined) { feeFilter.team = feeFilter.team === t.dataset.feeTeam ? '' : t.dataset.feeTeam; drawFees(); return; }
+    if (t.dataset.feeTeamshare !== undefined) { openFeeShareModal({ team: t.dataset.feeTeamshare }); return; }
+    if (t.dataset.feeTeamall !== undefined) {
+      const g = feeGroups(feeRows()).find(x => x.key === t.dataset.feeTeamall); if (!g) return;
+      const pend = g.rows.filter(r => r.status !== 'received');
+      if (pend.length && window.confirm(`Mark all ${pend.length} pending player${pend.length === 1 ? '' : 's'} in ${g.name} as received (${inr(feeTotals(pend).pa)})?`)) setFeeStatus(pend.map(r => r.id), 'received');
+      return;
+    }
+    if (t.dataset.feeFilter) { feeFilter.status = t.dataset.feeFilter; drawFees(); }
+  });
+  $id('feeSearch').addEventListener('input', e => { feeFilter.q = e.target.value; drawFeesTable(); });
+  $id('feeTeamSel').addEventListener('change', e => { feeFilter.team = e.target.value; drawFees(); });
+  $id('feeSort').addEventListener('change', e => { feeFilter.sort = e.target.value; drawFeesTable(); });
+  $id('feesSharePending').addEventListener('click', () => openFeeShareModal({ what: 'pending' }));
+  $id('feesShareReceived').addEventListener('click', () => openFeeShareModal({ what: 'received' }));
+  $id('feesShareMore').addEventListener('click', () => openFeeShareModal({ what: 'both' }));
+}
+
+// A compact fees summary for the Dashboard (admins only).
+function dashFeesCard(cls) {
+  if (!isAdmin() || !(feeData.amount > 0 || Object.keys(feeData.entries).length)) return null;
+  const rows = feeRows(); if (!rows.length) return null;
+  const T = feeTotals(rows), pct = T.expected ? Math.round(T.ra / T.expected * 1000) / 10 : 0;
+  const teams = feeGroups(rows).map(g => ({ name: g.name, t: feeTotals(g.rows) })).filter(x => x.t.pn > 0).sort((a, b) => b.t.pa - a.t.pa).slice(0, 4);
+  const body = `<div class="dbar-track" style="height:14px"><div class="dbar-fill" style="width:${pct}%;--dc:var(--green)"></div></div>`
+    + `<div class="fee-team-nums" style="margin-top:12px"><div class="rec"><b>${T.rn}</b> received<small>${inr(T.ra)}</small></div><div class="pen"><b>${T.pn}</b> pending<small>${inr(T.pa)}</small></div></div>`
+    + (teams.length ? '<ul class="dlist" style="margin-top:10px">' + teams.map(x => `<li><div class="l-main"><div class="l-name">${escapeHtml(x.name)}</div><div class="l-sub">${x.t.pn} pending</div></div><span class="l-val">${inr(x.t.pa)}</span></li>`).join('') + '</ul>' : '<div class="dash-empty" style="padding:10px 0 0">All fees are in \uD83C\uDF89</div>');
+  return dashCard(cls, 'Fees', `${inr(T.ra)} received of ${inr(T.expected)} \u00b7 ${pct}%`, body, { tab: 'fees', label: 'Open' });
+}
+
 // ---------------- Dashboard ----------------
 // One page that sums up everything: registrations, categories, followups, teams (with logos), T-shirts, recent activity
 // and, when stats have been imported, the match stats. It only reads data, and is redrawn by renderAll().
@@ -2752,6 +3290,7 @@ function dashHtml() {
     ['Registered players without a category', noCat, admin ? 'records' : 'registered'],
     ['Players without a followup person', noFollow, admin ? 'records' : 'followup']
   ];
+  if (admin && feeData.amount > 0) attn.push(['Registered players with fee pending', feeTotals(feeRows()).pn, 'fees']);
   const attention = dashCard('s4', 'Needs attention', 'Tap a line to open the list.',
     '<ul class="dattn">' + attn.map(a => `<li><button type="button" data-goto="${a[2]}"><span>${a[0]}</span><span class="n${a[1] ? '' : ' ok'}">${a[1]}</span></button></li>`).join('') + '</ul>');
 
@@ -2764,7 +3303,9 @@ function dashHtml() {
   const refs = new Map();
   reg.forEach(p => { const r = (p.reference || '').trim(); if (r) refs.set(r, (refs.get(r) || 0) + 1); });
   const refList = Array.from(refs.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 6);
-  const cls3 = refList.length ? 's4' : 's6';
+  const showFees = isAdmin() && (feeData.amount > 0 || Object.keys(feeData.entries).length > 0) && reg.length > 0;
+  const cls3 = (2 + (refList.length ? 1 : 0) + (showFees ? 1 : 0)) === 3 ? 's4' : 's6';
+  const feesCard = (showFees && dashFeesCard(cls3)) || '';
   const shirts = dashCard(cls3, 'T-shirt sizes', `${registered - noShirt} of ${registered} registered players have a size.`, dashColumns(shirtItems, 'linear-gradient(180deg,#FFB547,#F86818)'), { tab: 'registered', label: 'Open' });
 
   // ---- latest registrations
@@ -2773,7 +3314,7 @@ function dashHtml() {
     lastFew.length ? '<ul class="dlist">' + lastFew.map(l => `<li><div class="l-main"><div class="l-name">${escapeHtml(l.fullName)}</div><div class="l-sub">${escapeHtml(l.category || 'No category')}</div></div><span class="l-sub">${escapeHtml(dashShortTime(l.timestamp))}</span></li>`).join('') + '</ul>'
       : '<div class="dash-empty">No registrations logged yet.</div>');
 
-  const refsCard = refList.length ? dashCard('s4', 'Brought by', 'Registered players by who referred them.',
+  const refsCard = refList.length ? dashCard(cls3, 'Brought by', 'Registered players by who referred them.',
     '<ul class="dlist">' + refList.map(([n, c]) => `<li><div class="l-main"><div class="l-name">${escapeHtml(n)}</div></div><span class="l-val">${c}</span></li>`).join('') + '</ul>') : '';
 
   // ---- match stats (only when an Excel file has been imported on the Stats tab)
@@ -2793,7 +3334,7 @@ function dashHtml() {
     stats = dashCard('s12', 'Match stats', 'Runs, wickets and leaders appear here once a stats Excel file is imported.', `<div class="dash-empty">No stats imported yet.${isAdmin() ? '' : ''}</div>`, { tab: 'stats', label: 'Open Stats' });
   }
 
-  return kpis + '<div class="dash-grid">' + progress + daily + categories + followups + teamsCard + attention + shirts + latestCard + refsCard + stats + '</div>';
+  return kpis + '<div class="dash-grid">' + progress + daily + categories + followups + teamsCard + attention + feesCard + shirts + latestCard + refsCard + stats + '</div>';
 }
 
 // Small Open / Closed chip next to the Dashboard title (admins only: the status comes from the admin sign-up listener).
@@ -2845,6 +3386,7 @@ function renderAll() {
   renderCategoryReport();
   renderTeams();
   renderDashboard();
+  renderFees();
   renderOverallSummary();
   renderLog();
   populateCategoryDatalist();
@@ -7277,7 +7819,7 @@ function setupStatsTab() {
 
 // ---------------- Which version is this? ----------------
 // The page shows its own version at the bottom, and quietly checks the website for a newer one (cached copies are common on phones).
-const APP_BUILD = 2026121509;   // YYYYMMDD + two digits
+const APP_BUILD = 2026121512;   // YYYYMMDD + two digits
 const buildLabel = b => { const t = String(b); return t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6, 8) + ' #' + parseInt(t.slice(8), 10); };
 async function checkForNewVersion() {
   if (location.protocol === 'file:') return;
@@ -7306,6 +7848,8 @@ async function init() {
   enforceCategoryStatusInvariant();
   setupTabs();
   setupDashboard();
+  setupFeesTab();
+  subscribeFees();
   applyRole();
   setupAccessUi();
   setupStatsTab();
