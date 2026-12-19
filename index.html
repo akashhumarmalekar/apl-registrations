@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026121512">
+<meta name="app-build" content="2026121514">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Anand APL 2026 - Tournament Registration</title>
 <meta name="theme-color" content="#1A2257">
@@ -214,6 +214,31 @@
   .fx-row .nm { flex:1; min-width:0; } .fx-row .am { font-weight:700; font-variant-numeric:tabular-nums; }
   .fx-pill { padding:2px 10px; font-size:11.5px; font-weight:800; border-radius:999px; }
   .fx-pill.r { color:#0E8F5F; background:#E3F6EE; } .fx-pill.p { color:#A15C00; background:#FFF1D6; }
+  .st-pill.cancelled { color:var(--red); background:var(--red-bg); }
+  .stat-note { margin-left:6px; font-size:11.5px; font-weight:700; color:var(--red); }
+  .fee-cancel-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:10px 0; border-bottom:1px solid var(--border); }
+  .fee-cancel-row:last-child { border-bottom:0; }
+  .fee-cancel-row .l-main { flex:1; min-width:150px; }
+  .fee-state { padding:2px 10px; font-size:11.5px; font-weight:800; border-radius:999px; white-space:nowrap; }
+  .fee-state.held { color:var(--amber); background:var(--amber-bg); } .fee-state.done { color:var(--green); background:var(--green-bg); }
+  .fee-mini { padding:6px 12px; font:inherit; font-size:12px; font-weight:700; color:var(--link); background:var(--card); border:1px solid var(--border); border-radius:10px; cursor:pointer; }
+  .fee-mini:hover { background:var(--row-hover); }
+  #panel-cancelled .dash-card { margin-bottom:16px; }
+  #panel-cancelled .actions-cell { display:flex; gap:6px; }
+  @media (max-width:760px) {   /* Cancelled on a phone: one tight card per player */
+    table.data.cancelled-table tr { display:grid; grid-template-columns:1fr auto; gap:3px 10px; align-items:center; padding:12px 14px; margin-bottom:8px; }
+    table.data.cancelled-table td { display:block; width:auto; padding:0; text-align:left; font-size:13.5px; border:0 !important; }
+    table.data.cancelled-table td::before { content:none; }
+    table.data.cancelled-table td[data-label="#"], table.data.cancelled-table td[data-label="Followup"], table.data.cancelled-table td.fee-none { display:none; }
+    table.data.cancelled-table td[data-label="Player"] { grid-column:1; grid-row:1; font-size:15px; }
+    table.data.cancelled-table td[data-label="Category"] { grid-column:2; grid-row:1; text-align:right; font-weight:700; }
+    table.data.cancelled-table td[data-label="Was in"] { grid-column:1 / -1; grid-row:2; color:var(--muted); font-size:12.5px; }
+    table.data.cancelled-table td[data-label="Cancelled"] { grid-column:1 / -1; grid-row:3; color:var(--muted); font-size:12.5px; }
+    table.data.cancelled-table td[data-label="Reason"] { grid-column:1 / -1; grid-row:4; font-size:13px; }
+    table.data.cancelled-table td[data-label="Fee"] { grid-column:1 / -1; grid-row:5; margin-top:8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    table.data.cancelled-table td.actions-cell { grid-column:1 / -1; grid-row:6; margin-top:10px; }
+    table.data.cancelled-table td.actions-cell .btn { flex:1; }
+  }
   .fx-empty { padding:26px 24px; text-align:center; font-size:14px; font-weight:700; color:#646D96; }
   .tour-check { display:flex; align-items:center; gap:8px; margin:12px 0 0; font-size:13.5px; font-weight:600; color:var(--text); cursor:pointer; }
   .modal-box .tour-check input { width:auto; margin:0; }
@@ -538,7 +563,7 @@
   .dash-pill.closed { --pbg:var(--red-bg); --pc:var(--red); --pb:rgba(209,38,63,.38); }
 
   /* ---------- Sign-in, roles and the Access tab ---------- */
-  html[data-role="viewer"] .tab-btn[data-tab="register"], html[data-role="viewer"] .tab-btn[data-tab="records"], html[data-role="viewer"] .tab-btn[data-tab="fees"],
+  html[data-role="viewer"] .tab-btn[data-tab="register"], html[data-role="viewer"] .tab-btn[data-tab="records"], html[data-role="viewer"] .tab-btn[data-tab="fees"], html[data-role="viewer"] .tab-btn[data-tab="cancelled"],
   html[data-role="viewer"] .tab-btn[data-tab="log"], html[data-role="viewer"] .tab-btn[data-tab="data"], html[data-role="viewer"] .tab-btn[data-tab="access"],
   html[data-role="viewer"] [data-admin] { display:none !important; }
   [data-viewer] { display:none; }
@@ -1228,6 +1253,7 @@
       <button class="tab-btn active" data-tab="register"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span class="nav-text">Register</span></button>
       <button class="tab-btn" data-tab="registered"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg><span class="nav-text">Registered</span><span class="nav-count" data-count="registered" aria-hidden="true"></span></button>
       <button class="tab-btn" data-tab="pending"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span class="nav-text">Pending</span><span class="nav-count" data-count="pending" aria-hidden="true"></span></button>
+      <button class="tab-btn" data-tab="cancelled"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5"/><path d="m22 8-5 5"/></svg><span class="nav-text">Cancelled</span></button>
       <button class="tab-btn" data-tab="followup"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span class="nav-text">Followup</span></button>
     </div>
     <div class="nav-group" role="group" aria-labelledby="navG1">
@@ -1252,7 +1278,7 @@
 
   <section class="panel active" id="panel-register">
     <div class="stats-row">
-      <div class="stat-card"><div class="label">Total</div><div class="value" id="statTotal">0</div></div>
+      <div class="stat-card"><div class="label">Total <span class="stat-note" id="statCancelNote"></span></div><div class="value" id="statTotal">0</div></div>
       <div class="stat-card"><div class="label">Registered</div><div class="value" id="statRegistered">0</div></div>
       <div class="stat-card"><div class="label">Pending</div><div class="value" id="statPending">0</div></div>
       <div class="stat-card"><div class="label">Registration</div><div class="value" id="statPct">0%</div></div>
@@ -1430,7 +1456,7 @@
         <option value="tshirt:1">Sort: T-shirt XS→4XL</option><option value="tshirt:-1">Sort: T-shirt 4XL→XS</option>
         <option value="reference:1">Sort: Reference A–Z</option><option value="reference:-1">Sort: Reference Z–A</option>
       </select>
-      <select class="filter-input" id="recordsStatusFilter" style="flex:0 0 auto;width:auto;"><option value="all">All statuses</option><option value="reg">Registered</option><option value="pend">Not Registered</option><option value="reserved">Reserved (registered, no team)</option></select>
+      <select class="filter-input" id="recordsStatusFilter" style="flex:0 0 auto;width:auto;"><option value="all">All statuses</option><option value="reg">Registered</option><option value="pend">Not Registered</option><option value="reserved">Reserved (registered, no team)</option><option value="cancelled">Cancelled</option></select>
     </div>
     <div class="add-msg" id="recordsMsg" role="status"></div>
     <div id="recordsTableWrap"></div>
@@ -1536,6 +1562,19 @@
     <div id="dashBody"></div>
   </section>
 
+  <section class="panel" id="panel-cancelled">
+    <div class="dash-head">
+      <div><h2>Cancelled</h2><div class="dmeta" id="cancelledMeta"></div></div>
+      <div class="fees-actions"><button type="button" class="btn primary" id="cancelledShare">Share / export lists&hellip;</button></div>
+    </div>
+    <div class="dash-kpis" id="cancelledKpis"></div>
+    <div class="dash-card s12">
+      <h3>Cancelled registrations</h3><p class="dc-sub">Players who cancelled their registration, newest first. Tap Restore if a cancellation was a mistake.</p>
+      <div class="fee-filters"><input type="search" id="cancelledSearch" placeholder="Search name, team, followup or reason" autocomplete="off"></div>
+      <div id="cancelledTable"></div>
+    </div>
+  </section>
+
   <section class="panel" id="panel-fees">
     <div class="dash-head">
       <div><h2>Fees</h2><div class="dmeta" id="feesMeta"></div></div>
@@ -1548,6 +1587,7 @@
     <div id="feesNotice"></div>
     <div class="dash-kpis" id="feesKpis"></div>
     <div class="dash-card s12"><h3>Teams</h3><p class="dc-sub">Tap a team name to show only its players below.</p><div class="fee-teams" id="feesTeams"></div></div>
+    <div class="dash-card s12" id="feesCancelledCard" hidden><h3>Cancelled players</h3><p class="dc-sub">These players paid and then cancelled. Mark the fee refunded once you have returned it. They are not counted in the totals above.</p><div id="feesCancelledBody"></div></div>
     <div class="dash-card s12">
       <h3>Players</h3><p class="dc-sub">Tap Received or Pending for each player. Tap a fee amount to set a different amount for that player.</p>
       <div class="fee-filters">
@@ -1906,6 +1946,9 @@ const SAMPLE_PARTICIPANTS = [
 
 const REGISTERED = "Registered";
 const NOT_REGISTERED = "Not Registered";
+const CANCELLED = "Cancelled";   // a player who had registered (or was on the list) and then withdrew
+const isCancelled = p => p.status === CANCELLED;
+const isPending = p => p.status !== REGISTERED && p.status !== CANCELLED;   // still to register
 
 // ---------------- T-shirt size ----------------
 // The choices offered in every T-shirt dropdown. Edit this list to change them.
@@ -2175,6 +2218,20 @@ function deriveCategoriesFromParticipants() {
 // every point of entry (registration, edit, import) and as a passive self-heal for
 // any legacy/imported data that predates the rule.
 function enforceCategoryStatusRule(p) {
+  if (p.status === CANCELLED) {   // a cancelled player is in no team and no category; what they had is kept in prevTeam / prevCategory
+    let changed = false;
+    if (cleanTeam(p.team) || (p.category || '').trim()) {
+      if (cleanTeam(p.team)) p.prevTeam = p.team;
+      if ((p.category || '').trim()) p.prevCategory = p.category;
+      p.team = ''; p.category = ''; changed = true;
+    }
+    if (!p.cancelledAt) { p.cancelledAt = Date.now(); changed = true; }
+    return changed ? 'cancelled' : null;
+  }
+  if (p.cancelledAt !== undefined || p.cancelledBy !== undefined || p.cancelReason !== undefined || p.prevTeam !== undefined || p.prevCategory !== undefined) {
+    ['cancelledAt', 'cancelledBy', 'cancelReason', 'prevTeam', 'prevCategory'].forEach(k => { delete p[k]; });
+    return 'restored';
+  }
   if (p.status === REGISTERED) {
     if (!(p.category || '').trim()) { p.status = NOT_REGISTERED; return 'downgraded'; }
     return null;
@@ -2397,16 +2454,18 @@ function escapeHtml(s) {
 }
 
 function computeStats() {
-  const total = participants.length;
+  const cancelled = participants.filter(isCancelled).length;
+  const total = participants.length - cancelled;   // cancelled players are not counted
   const registered = participants.filter(p => p.status === REGISTERED).length;
   const pending = total - registered;
   const pct = total > 0 ? Math.round((registered / total) * 1000) / 10 : 0;
-  return { total, registered, pending, pct };
+  return { total, registered, pending, pct, cancelled };
 }
 
 function renderStats() {
   const s = computeStats();
   document.getElementById('statTotal').textContent = s.total;
+  const cn = document.getElementById('statCancelNote'); if (cn) cn.textContent = s.cancelled ? '\u00b7 ' + s.cancelled + ' cancelled' : '';
   document.getElementById('statRegistered').textContent = s.registered;
   document.getElementById('statPending').textContent = s.pending;
   document.getElementById('statPct').textContent = s.pct + '%';
@@ -2539,7 +2598,7 @@ function assignTshirt(id, val, el) {
 }
 
 function renderPendingList() {
-  const all = participants.filter(p => p.status !== REGISTERED);
+  const all = participants.filter(isPending);
   const q = pendingFilterText.trim().toLowerCase();
   const rows = sortRowsBy(all.filter(p => matchesFilter(p, q)), listSort.pending);
   document.getElementById('pendingCount').textContent = q ? `${rows.length} of ${all.length}` : all.length;
@@ -2562,6 +2621,7 @@ function renderPendingList() {
 function buildGroupReport(groupKey) {
   const map = new Map();
   participants.forEach(p => {
+    if (isCancelled(p)) return;   // cancelled players are in no followup or category total
     const key = groupKey === 'category' ? ((p.status === REGISTERED && (p.category || '').trim()) || 'Not Registered') : ((p[groupKey] || '').trim() || '(blank)');
     if (!map.has(key)) map.set(key, { total: 0, registered: 0 });
     const entry = map.get(key);
@@ -2583,7 +2643,8 @@ function buildGroupReport(groupKey) {
 // Same two-table calculation (Status: Registered/Not registered/Total,
 // Category: count per category/Total), computed either for everyone or for
 // any subset of rows (e.g. one followup person's people).
-function buildStatusCategorySummaryForRows(rows) {
+function buildStatusCategorySummaryForRows(allRows) {
+  const rows = allRows.filter(p => !isCancelled(p));   // cancelled players are not counted
   const total = rows.length;
   const registered = rows.filter(p => p.status === REGISTERED).length;
   const notRegistered = total - registered;
@@ -2678,6 +2739,289 @@ function renderLog() {
   </tbody></table>`;
 }
 
+// ---------------- Cancelled registrations ----------------
+// A player who cancels leaves their team and the registered / category counts and moves to the Cancelled list. What they had
+// (team, category) and when / why they cancelled is kept, so the list can show it and a mistake can be undone in one click.
+const CANCEL_FIELDS = ['cancelledAt', 'cancelledBy', 'cancelReason', 'prevTeam', 'prevCategory'];
+const statusLabel = p => p.status === REGISTERED ? 'Registered' : p.status === CANCELLED ? 'Cancelled' : 'Not Registered';
+const cancelWho = () => (typeof currentUser !== 'undefined' && currentUser && currentUser.name) || '';
+
+function clearCancelFields(p) {
+  let changed = false;
+  CANCEL_FIELDS.forEach(k => { if (p[k] !== undefined) { delete p[k]; changed = true; } });
+  return changed;
+}
+// Makes the player Cancelled (no log entry here: callers log the status change). Safe to repeat on an already cancelled player.
+function applyCancellationCore(p, reason) {
+  const was = p.status === CANCELLED;
+  if (cleanTeam(p.team)) p.prevTeam = p.team;
+  if ((p.category || '').trim()) p.prevCategory = p.category;
+  p.team = ''; p.category = '';
+  p.status = CANCELLED;
+  if (!was || !p.cancelledAt) {
+    p.cancelledAt = Date.now();
+    const who = cancelWho(); if (who) p.cancelledBy = who; else delete p.cancelledBy;
+  }
+  const r = String(reason || '').trim().slice(0, 120);
+  if (r) p.cancelReason = r; else if (!was) delete p.cancelReason;
+}
+// Back to Registered with the given category; the team they had comes back too unless they already have one.
+function applyRestoreCore(p, category) {
+  const team = p.prevTeam;
+  p.status = REGISTERED; p.category = category;
+  if (!cleanTeam(p.team) && cleanTeam(team)) p.team = team;
+  clearCancelFields(p);
+  categoryMaster = Array.isArray(categoryMaster) ? categoryMaster : [];
+  if (category && !categoryMaster.includes(category)) { categoryMaster.push(category); categoryMasterDirty = true; }
+}
+const cancelledList = () => participants.filter(isCancelled).sort((a, b) => (b.cancelledAt || 0) - (a.cancelledAt || 0) || a.fullName.localeCompare(b.fullName));
+const cancelDate = ms => ms ? new Date(ms).toLocaleDateString([], { day: 'numeric', month: 'short' }) : '';
+const cancelDateLong = ms => ms ? new Date(ms).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const feesInUse = () => typeof feeData !== 'undefined' && (feeData.amount > 0 || Object.keys(feeData.entries).length > 0);
+
+// ---- cancel / restore ----
+function cancelRegistration(id) {
+  if (!isAdmin()) return;   // viewers never change anything
+  const p = participants.find(x => x.id === id);
+  if (!p || p.status !== REGISTERED) return;
+  openCancelModal(p);
+}
+function openCancelModal(p) {
+  const e = typeof feeData !== 'undefined' ? feeData.entries[p.id] : null;
+  const held = e && e.s === 'received' ? (e.a !== undefined ? e.a : feeData.amount) : 0;
+  const line = [cleanTeam(p.team) || 'No team', (p.category || '').trim()].filter(Boolean).join(' \u00b7 ');
+  openModal(`
+    <h3>Cancel registration</h3>
+    <p class="desc" style="margin:0 0 14px;"><b>${escapeHtml(p.fullName)}</b><br>${escapeHtml(line)}</p>
+    <div class="fee-choice" id="cancelKind">
+      <button type="button" class="on" data-kind="cancelled">Player cancelled</button>
+      <button type="button" data-kind="mistake">Registered by mistake</button>
+    </div>
+    <p class="team-logo-hint" id="cancelKindNote"></p>
+    <div id="cancelReasonWrap">
+      <label class="team-edit-label" for="cancelReason" style="margin-top:12px;">Reason (optional)</label>
+      <input type="text" id="cancelReason" maxlength="120" list="cancelReasons" autocomplete="off" placeholder="e.g. Injury, travelling, personal reasons">
+      <datalist id="cancelReasons"><option value="Injury"><option value="Not available"><option value="Personal reasons"><option value="Travelling"><option value="Work / studies"></datalist>
+    </div>
+    ${held ? `<div class="fee-notice" style="margin-top:14px;">A fee of <b>${inr(held)}</b> was received from this player. It stays on record, and you can mark it refunded from the Cancelled list.</div>` : ''}
+    <div class="btn-row" style="margin-top:16px;">
+      <button class="btn danger" id="cancelGo">Cancel registration</button>
+      <button class="btn" id="cancelKeep">Keep registered</button>
+    </div>`);
+  let kind = 'cancelled';
+  const note = $id('cancelKindNote');
+  const refresh = () => {
+    document.querySelectorAll('#cancelKind button').forEach(b => b.classList.toggle('on', b.dataset.kind === kind));
+    $id('cancelReasonWrap').style.display = kind === 'cancelled' ? '' : 'none';
+    note.textContent = kind === 'cancelled'
+      ? 'They leave their team and the registered count, and move to the Cancelled list. You can restore them later.'
+      : 'They move back to Pending and leave their team, as if they had never been registered.';
+    $id('cancelGo').textContent = kind === 'cancelled' ? 'Cancel registration' : 'Move back to Pending';
+  };
+  refresh();
+  document.querySelectorAll('#cancelKind button').forEach(b => b.addEventListener('click', () => { kind = b.dataset.kind; refresh(); }));
+  $id('cancelKeep').addEventListener('click', closeModal);
+  $id('cancelGo').addEventListener('click', () => {
+    const q = participants.find(x => x.id === p.id); if (!q || q.status !== REGISTERED) { closeModal(); return; }
+    const prev = q.status;
+    if (kind === 'cancelled') applyCancellationCore(q, $id('cancelReason').value);
+    else { q.status = NOT_REGISTERED; q.team = ''; q.category = ''; }   // as if never registered: no team, no category
+    logStatusChange(q, prev);
+    markParticipantDirty(q.id);
+    if (lastRegisteredId === q.id) { lastRegisteredId = null; lastRegisteredIdDirty = true; }
+    closeModal(); renderAll(); refreshSuggestions(); scheduleSave();
+    showStatus(q.fullName + (kind === 'cancelled' ? ' - registration cancelled' : ' - moved back to Pending'), 'info');
+  });
+}
+function restoreRegistration(id) {
+  if (!isAdmin()) return;
+  const p = participants.find(x => x.id === id);
+  if (!p || p.status !== CANCELLED) return;
+  const cat = (p.prevCategory || '').trim();
+  if (!cat) { openEditModal(id); return; }   // no category on record: choose one in the Edit dialog and set Registered
+  const where = cleanTeam(p.prevTeam) ? ` in ${cleanTeam(p.prevTeam)}` : '';
+  if (!window.confirm(`Restore ${p.fullName} as Registered${where} (${cat})?`)) return;
+  const prev = p.status;
+  applyRestoreCore(p, cat);
+  logStatusChange(p, prev);
+  markParticipantDirty(p.id);
+  renderAll(); refreshSuggestions(); scheduleSave();
+}
+
+// ---- the Cancelled tab ----
+let cancelledQuery = '';
+function renderCancelled() {
+  const panel = document.getElementById('panel-cancelled');
+  if (panel && isAdmin() && panel.classList.contains('active')) drawCancelled();
+}
+function drawCancelled() {
+  const all = cancelledList(), reg = participants.filter(p => p.status === REGISTERED), pend = participants.filter(isPending);
+  const q = cancelledQuery.trim().toLowerCase();
+  const rows = q ? all.filter(p => [p.fullName, p.prevTeam, p.followup, p.cancelReason, p.mobile, p.prevCategory].join(' ').toLowerCase().includes(q)) : all;
+  const meta = $id('cancelledMeta'); if (meta) meta.textContent = tName() + ' \u00b7 ' + plural(all.length, 'cancelled registration');
+  const useFees = isAdmin() && feesInUse(), cr = useFees ? feeCancelledRows() : [];
+  const heldRows = cr.filter(r => !r.refunded), held = heldRows.reduce((n, r) => n + r.amount, 0);
+  const kpi = (label, value, sub, color) => `<div class="dkpi" style="--dk:${color}"><div class="dk-label">${label}</div><div class="dk-value">${value}</div><div class="dk-sub">${sub}</div></div>`;
+  $id('cancelledKpis').innerHTML = kpi('Registered now', reg.length, 'currently registered', 'linear-gradient(180deg,#34D399,#0E8F5F)')
+    + kpi('Cancelled', all.length, 'withdrew', 'linear-gradient(180deg,#F25C54,#B3261E)')
+    + kpi('Pending', pend.length, 'yet to register', 'linear-gradient(180deg,#FFB547,#F86818)')
+    + (useFees ? kpi('Fees to refund', inr(held), plural(heldRows.length, 'player') + ' paid then cancelled', 'linear-gradient(180deg,#8B5CF6,#6B3FD0)')
+               : kpi('In the list', reg.length + pend.length + all.length, 'everyone, including cancelled', 'linear-gradient(180deg,#4C6FE0,#2B3C9E)'));
+  const wrap = $id('cancelledTable');
+  if (!all.length) { wrap.innerHTML = '<div class="dash-empty">No cancelled registrations. If a registered player cancels, tap <b>Cancel</b> next to their name on the Registered tab.</div>'; return; }
+  if (!rows.length) { wrap.innerHTML = '<div class="dash-empty">No matches.</div>'; return; }
+  const feeOf = id => cr.find(r => r.id === id);
+  const body = rows.map((p, i) => {
+    const f = useFees ? feeOf(p.id) : null;
+    const feeCell = !useFees ? '' : `<td data-label="Fee"${f ? '' : ' class="fee-none"'}>${!f ? '<span class="muted-dash">\u2014</span>' : f.refunded
+      ? `<span class="fee-state done">${inr(f.amount)} refunded${f.rt ? ' \u00b7 ' + escapeHtml(cancelDate(f.rt)) : ''}</span> <button type="button" class="fee-mini" data-unrefund="${escapeHtml(p.id)}">Undo</button>`
+      : `<span class="fee-state held">${inr(f.amount)} held</span> <button type="button" class="fee-mini" data-refund="${escapeHtml(p.id)}">Mark refunded</button>`}</td>`;
+    return `<tr><td data-label="#">${i + 1}</td><td data-label="Player"><b>${escapeHtml(p.fullName)}</b></td>`
+      + `<td data-label="Was in">${escapeHtml(cleanTeam(p.prevTeam) || 'No team')}</td>`
+      + `<td data-label="Category">${p.prevCategory ? escapeHtml(p.prevCategory) : '<span class="muted-dash">\u2014</span>'}</td>`
+      + `<td data-label="Followup">${escapeHtml(p.followup || '')}</td>`
+      + `<td data-label="Cancelled">${p.cancelledAt ? escapeHtml(cancelDate(p.cancelledAt) + (p.cancelledBy ? ' \u00b7 ' + p.cancelledBy : '')) : '<span class="muted-dash">\u2014</span>'}</td>`
+      + `<td data-label="Reason"${p.cancelReason ? '' : ' class="fee-none"'}>${p.cancelReason ? escapeHtml(p.cancelReason) : '<span class="muted-dash">\u2014</span>'}</td>`
+      + feeCell
+      + `<td class="actions-cell" data-label="Actions"><button type="button" class="btn small primary" data-restore="${escapeHtml(p.id)}">Restore</button><button type="button" class="btn small edit-btn" data-id="${escapeHtml(p.id)}">Edit</button></td></tr>`;
+  }).join('');
+  wrap.innerHTML = `<div style="overflow-x:auto"><table class="data cancelled-table"><thead><tr><th>#</th><th>Player</th><th>Was in</th><th>Category</th><th>Followup</th><th>Cancelled</th><th>Reason</th>${useFees ? '<th>Fee</th>' : ''}<th>Actions</th></tr></thead><tbody>${body}</tbody></table></div>`
+    + `<p class="dteams-note">Showing ${rows.length} of ${all.length}</p>`;
+}
+
+// ---- lists of registered and cancelled players: share and export ----
+function regCanData() {
+  const reg = participants.filter(p => p.status === REGISTERED).slice().sort((a, b) => a.fullName.localeCompare(b.fullName));
+  const names = {}, map = new Map();
+  reg.forEach(p => {
+    const c = cleanTeam(p.team), k = c ? c.toLowerCase() : '';
+    if (!map.has(k)) map.set(k, { name: c ? (names[k] || (names[k] = c)) : 'Reserved (no team)', rows: [] });
+    map.get(k).rows.push(p);
+  });
+  const groups = Array.from(map.entries()).sort((a, b) => (a[0] === '') - (b[0] === '') || a[1].name.localeCompare(b[1].name)).map(e => e[1]);
+  return { reg, groups, can: cancelledList() };
+}
+function regCanTitle(what) { return what === 'registered' ? 'Registered players' : what === 'cancelled' ? 'Cancelled registrations' : 'Registered & cancelled'; }
+function regCanText(what) {
+  const { reg, groups, can } = regCanData();
+  const L = [`*${tName()} \u2013 ${regCanTitle(what)}*`];
+  if (what === 'both') L.push(`Registered: ${reg.length} \u00b7 Cancelled: ${can.length}`);
+  if (what !== 'cancelled') {
+    L.push('', `*Registered (${reg.length})*`);
+    groups.forEach(g => { L.push('', `*${g.name}* (${g.rows.length})`); g.rows.forEach((p, i) => L.push(`${i + 1}. ${p.fullName}${(p.category || '').trim() ? ' \u2013 ' + p.category : ''}`)); });
+    if (!reg.length) L.push('Nobody yet.');
+  }
+  if (what !== 'registered') {
+    L.push('', `*Cancelled (${can.length})*`);
+    can.forEach((p, i) => L.push(`${i + 1}. ${p.fullName} \u2013 ${[cleanTeam(p.prevTeam) || 'no team', p.prevCategory, p.cancelledAt ? cancelDate(p.cancelledAt) : '', p.cancelReason].filter(Boolean).join(' \u00b7 ')}`));
+    if (!can.length) L.push('No cancellations.');
+  }
+  return L.join('\n');
+}
+function regCanFileBase(what) { return `${tSlug()}_${what === 'both' ? 'registered_cancelled' : what}`; }
+function downloadRegCanPdf(what) {
+  const { reg, groups, can } = regCanData();
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  if (typeof doc.autoTable !== 'function') { alert('Could not generate the PDF - the table library failed to load. Check your internet connection and try again.'); return; }
+  const mx = 40, pageH = doc.internal.pageSize.getHeight();
+  let y = 50;
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text(tName().toUpperCase(), mx, y);
+  y += 20; doc.setFontSize(12); doc.setTextColor(120, 100, 40); doc.text(regCanTitle(what), mx, y);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(100, 100, 100);
+  doc.text('Prepared ' + new Date().toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' }), mx, y + 14);
+  doc.setTextColor(0, 0, 0);
+  addLogoToPdf(doc, doc.internal.pageSize.getWidth() - mx, 26, 54, true);
+  y += 28;
+  const sum = []; if (what !== 'cancelled') sum.push(['Registered', String(reg.length)]); if (what !== 'registered') sum.push(['Cancelled', String(can.length)]);
+  doc.autoTable({ head: [['', 'Players']], body: sum, startY: y, margin: { left: mx, right: mx }, tableWidth: 240, theme: 'grid', headStyles: { fillColor: [22, 35, 63], textColor: 255, fontStyle: 'bold' }, styles: { fontSize: 10, cellPadding: 5 }, columnStyles: { 0: { fontStyle: 'bold' } } });
+  y = doc.lastAutoTable.finalY + 22;
+  const heading = (text, sub) => {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(22, 35, 63); doc.text(text, mx, y + 12);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(100, 100, 100); if (sub) doc.text(sub, mx, y + 25); doc.setTextColor(0, 0, 0);
+  };
+  const need = n => { if (y + 70 + Math.min(n, 4) * 22 > pageH - 40) { doc.addPage(); y = 50; } };
+  if (what !== 'cancelled') groups.forEach(g => {
+    need(g.rows.length); heading(g.name, plural(g.rows.length, 'player'));
+    doc.autoTable({ head: [['#', 'Player', 'Category', 'Followup', 'Mobile']], body: g.rows.map((p, i) => [String(i + 1), p.fullName, p.category || '', p.followup || '', p.mobile || '']),
+      startY: y + 32, margin: { left: mx, right: mx }, theme: 'grid', headStyles: { fillColor: [22, 35, 63], textColor: 255, fontStyle: 'bold' }, styles: { fontSize: 10, cellPadding: 5 }, columnStyles: { 0: { cellWidth: 28 } } });
+    y = doc.lastAutoTable.finalY + 26;
+  });
+  if (what !== 'registered') {
+    if (can.length) {
+      need(can.length); heading('Cancelled', plural(can.length, 'cancelled registration'));
+      doc.autoTable({ head: [['#', 'Player', 'Was in', 'Category', 'Cancelled', 'Reason']], body: can.map((p, i) => [String(i + 1), p.fullName, cleanTeam(p.prevTeam) || 'No team', p.prevCategory || '', cancelDate(p.cancelledAt), p.cancelReason || '']),
+        startY: y + 32, margin: { left: mx, right: mx }, theme: 'grid', headStyles: { fillColor: [150, 30, 40], textColor: 255, fontStyle: 'bold' }, styles: { fontSize: 10, cellPadding: 5 }, columnStyles: { 0: { cellWidth: 28 } } });
+    } else { need(1); heading('Cancelled', 'No cancellations.'); }
+  }
+  doc.save(regCanFileBase(what) + '.pdf');
+}
+function downloadRegCanXlsx(what) {
+  const { reg, groups, can } = regCanData();
+  const wb = XLSX.utils.book_new();
+  if (what !== 'cancelled') {
+    const rows = []; groups.forEach(g => g.rows.forEach(p => rows.push([rows.length + 1, p.fullName, cleanTeam(p.team) || 'Reserved', p.category || '', p.followup || '', p.mobile || '', normalizeTshirt(p.tshirt) || '', p.reference || ''])));
+    XLSX.utils.book_append_sheet(wb, sheetFromRows(['#', 'Player', 'Team', 'Category', 'Followup', 'Mobile', 'T-shirt', 'Reference'], rows), 'Registered');
+  }
+  if (what !== 'registered') {
+    XLSX.utils.book_append_sheet(wb, sheetFromRows(['#', 'Player', 'Was in team', 'Category', 'Followup', 'Mobile', 'Cancelled on', 'Cancelled by', 'Reason'],
+      can.map((p, i) => [i + 1, p.fullName, cleanTeam(p.prevTeam) || 'No team', p.prevCategory || '', p.followup || '', p.mobile || '', cancelDateLong(p.cancelledAt), p.cancelledBy || '', p.cancelReason || ''])), 'Cancelled');
+  }
+  const sum = []; if (what !== 'cancelled') groups.forEach(g => sum.push([g.name, g.rows.length])); sum.push(['Registered total', reg.length], ['Cancelled total', can.length]);
+  XLSX.utils.book_append_sheet(wb, sheetFromRows(['Team / item', 'Players'], sum), 'Summary');
+  XLSX.writeFile(wb, regCanFileBase(what) + '.xlsx');
+}
+function openRegCanModal(preset) {
+  if (!isAdmin()) return;
+  let what = preset || 'both';
+  openModal(`
+    <h3>Share registered &amp; cancelled lists</h3>
+    <span class="team-edit-label">What to include</span>
+    <div class="fee-choice" id="rcWhat"><button type="button" data-what="registered">Registered</button><button type="button" data-what="cancelled">Cancelled</button><button type="button" data-what="both">Both</button></div>
+    <p class="team-logo-hint" id="rcSummary"></p>
+    <div class="fee-share-actions">
+      <button type="button" class="btn primary" id="rcText">Share on WhatsApp</button>
+      <button type="button" class="btn" id="rcCopy">Copy text</button>
+      <button type="button" class="btn" id="rcPdf">Download PDF</button>
+      <button type="button" class="btn" id="rcXls">Download Excel</button>
+    </div>
+    <div class="btn-row"><button class="btn" id="rcClose" style="margin-left:auto;">Close</button></div>`);
+  const refresh = () => {
+    document.querySelectorAll('#rcWhat button').forEach(b => b.classList.toggle('on', b.dataset.what === what));
+    const d = regCanData();
+    $id('rcSummary').textContent = what === 'registered' ? `${plural(d.reg.length, 'registered player')}, grouped by team` : what === 'cancelled' ? plural(d.can.length, 'cancelled registration') : `${d.reg.length} registered \u00b7 ${d.can.length} cancelled`;
+  };
+  refresh();
+  document.querySelectorAll('#rcWhat button').forEach(b => b.addEventListener('click', () => { what = b.dataset.what; refresh(); }));
+  $id('rcText').addEventListener('click', () => shareText(regCanText(what)));
+  $id('rcCopy').addEventListener('click', async () => {
+    const b = $id('rcCopy');
+    try { await navigator.clipboard.writeText(regCanText(what)); b.textContent = 'Copied \u2713'; setTimeout(() => { b.textContent = 'Copy text'; }, 1800); }
+    catch (e) { window.prompt('Copy this text:', regCanText(what)); }
+  });
+  $id('rcPdf').addEventListener('click', () => downloadRegCanPdf(what));
+  $id('rcXls').addEventListener('click', () => downloadRegCanXlsx(what));
+  $id('rcClose').addEventListener('click', closeModal);
+}
+
+function setupCancelledTab() {
+  const panel = $id('panel-cancelled');
+  if (!panel) return;
+  const tabBtn = document.querySelector('.tab-btn[data-tab="cancelled"]');
+  if (tabBtn) tabBtn.addEventListener('click', () => { if (isAdmin()) drawCancelled(); });
+  panel.addEventListener('click', e => {
+    if (!isAdmin()) return;
+    const t = e.target.closest('[data-restore],[data-refund],[data-unrefund],.edit-btn');
+    if (!t) return;
+    if (t.dataset.restore) restoreRegistration(t.dataset.restore);
+    else if (t.dataset.refund) setFeeRefund(t.dataset.refund, true);
+    else if (t.dataset.unrefund) setFeeRefund(t.dataset.unrefund, false);
+    else if (t.classList.contains('edit-btn')) openEditModal(t.dataset.id);
+  });
+  $id('cancelledSearch').addEventListener('input', e => { cancelledQuery = e.target.value; drawCancelled(); });
+  $id('cancelledShare').addEventListener('click', () => openRegCanModal('both'));
+}
+
 // ---------------- Fees ----------------
 // Fee tracking: one fee amount per tournament, and for every registered player Received or Pending. Received amounts are
 // counted. The records live in their own document (<state doc>_fees) that only admins can read, so viewers never see money.
@@ -2697,9 +3041,10 @@ const feeLocalKey = () => 'anandAplFees' + tournamentSuffix();
 
 function cleanFeeEntry(e) {
   if (!e || typeof e !== 'object') return null;
-  const out = { s: e.s === 'received' ? 'received' : 'pending' };
+  const out = { s: e.s === 'received' || e.s === 'refunded' ? e.s : 'pending' };
   if (e.a !== undefined && e.a !== null && feeNum(e.a) !== null) out.a = feeNum(e.a);
   if (Number.isFinite(Number(e.t)) && Number(e.t) > 0) out.t = Number(e.t);
+  if (Number.isFinite(Number(e.rt)) && Number(e.rt) > 0) out.rt = Number(e.rt);
   if (typeof e.by === 'string' && e.by) out.by = e.by.slice(0, 80);
   return out;
 }
@@ -2740,7 +3085,7 @@ async function saveFees(amount, entryPatches) {
       const cur = Object.assign({}, feeData.entries[id] || {});
       const o = {};
       Object.entries(entryPatches[id]).forEach(([k, v]) => { if (v === null) { delete cur[k]; o[k] = del; } else { cur[k] = v; o[k] = v; } });
-      if (cur.s !== 'received') cur.s = 'pending';
+      if (cur.s !== 'received' && cur.s !== 'refunded') cur.s = 'pending';
       if (cur.s === 'pending' && cur.a === undefined) { delete feeData.entries[id]; payload.entries[feeKey(id)] = del; }   // nothing worth keeping
       else { feeData.entries[id] = cur; payload.entries[feeKey(id)] = o; }
     });
@@ -2761,8 +3106,20 @@ async function saveFees(amount, entryPatches) {
 function setFeeAmount(n) { return saveFees(n, null); }
 function setFeeStatus(ids, status) {
   const now = Date.now(), by = (currentUser && currentUser.name) || null, patches = {};
-  ids.forEach(id => { patches[id] = status === 'received' ? { s: 'received', t: now, by } : { s: 'pending', t: null, by: null }; });
+  ids.forEach(id => { patches[id] = status === 'received' ? { s: 'received', t: now, by, rt: null } : { s: 'pending', t: null, by: null, rt: null }; });
   return saveFees(undefined, patches);
+}
+// Money received from a player who then cancelled: held until you mark it refunded.
+function feeCancelledRows() {
+  return participants.filter(isCancelled).map(p => {
+    const e = feeData.entries[p.id];
+    if (!e || (e.s !== 'received' && e.s !== 'refunded')) return null;
+    return { id: p.id, name: p.fullName, teamName: cleanTeam(p.prevTeam) || 'No team', amount: e.a !== undefined ? e.a : feeData.amount, refunded: e.s === 'refunded', rt: e.rt || 0, at: p.cancelledAt || 0 };
+  }).filter(Boolean).sort((a, b) => a.refunded - b.refunded || a.name.localeCompare(b.name));
+}
+function setFeeRefund(id, refunded) {
+  const by = cancelWho() || null;
+  return saveFees(undefined, { [id]: refunded ? { s: 'refunded', rt: Date.now(), by } : { s: 'received', rt: null } });
 }
 function setFeeCustom(id, amountOrNull) { return saveFees(undefined, { [id]: { a: amountOrNull } }); }
 
@@ -2798,6 +3155,7 @@ function feeOrphans() {
     const e = feeData.entries[id];
     if (e.s !== 'received' || reg.has(id)) return;
     const p = participants.find(x => x.id === id);
+    if (p && isCancelled(p)) return;   // handled in the Cancelled players card
     out.push({ id, name: p ? p.fullName : '(removed player)', amount: e.a !== undefined ? e.a : feeData.amount });
   });
   return out;
@@ -2845,6 +3203,13 @@ function drawFees() {
       + `<div class="fee-team-nums"><div class="rec"><b>${gt.rn}</b> received<small>${inr(gt.ra)}</small></div><div class="pen"><b>${gt.pn}</b> pending<small>${inr(gt.pa)}</small></div></div>`
       + `<div class="fee-team-actions">${gt.pn ? `<button type="button" data-fee-teamall="${escapeHtml(g.key)}">Mark all received</button>` : ''}<button type="button" data-fee-teamshare="${escapeHtml(g.key)}">Share</button></div></div>`;
   }).join('') : '<div class="dash-empty">No registered players yet.</div>';
+  // players who paid and then cancelled
+  const cRows = feeCancelledRows(), cCard = $id('feesCancelledCard');
+  if (cCard) {
+    cCard.hidden = !cRows.length;
+    if (cRows.length) $id('feesCancelledBody').innerHTML = cRows.map(r => `<div class="fee-cancel-row"><div class="l-main"><div class="l-name">${escapeHtml(r.name)}</div><div class="l-sub">${escapeHtml(r.teamName)}${r.at ? ' \u00b7 cancelled ' + escapeHtml(cancelDate(r.at)) : ''}</div></div><b class="fee-amt">${inr(r.amount)}</b>`
+      + (r.refunded ? `<span class="fee-state done">Refunded${r.rt ? ' \u00b7 ' + escapeHtml(cancelDate(r.rt)) : ''}</span><button type="button" class="fee-mini" data-fee-unrefund="${escapeHtml(r.id)}">Undo</button>` : `<span class="fee-state held">Held</span><button type="button" class="fee-mini" data-fee-refund="${escapeHtml(r.id)}">Mark refunded</button>`) + '</div>').join('');
+  }
   // filter bar
   const chip = (k, label, n) => `<button type="button" class="fee-chip${feeFilter.status === k ? ' on' : ''}" data-fee-filter="${k}">${label} <b>${n}</b></button>`;
   $id('feeChips').innerHTML = chip('all', 'All', T.n) + chip('pending', 'Pending', T.pn) + chip('received', 'Received', T.rn);
@@ -3081,7 +3446,7 @@ function setupFeesTab() {
   if (tabBtn) tabBtn.addEventListener('click', () => { if (isAdmin()) { subscribeFees(); drawFees(); } });
   panel.addEventListener('click', e => {
     if (!isAdmin()) return;
-    const t = e.target.closest('[data-fee-set],[data-fee-act],[data-fee-custom],[data-fee-team],[data-fee-teamall],[data-fee-teamshare],[data-fee-filter]');
+    const t = e.target.closest('[data-fee-set],[data-fee-act],[data-fee-custom],[data-fee-team],[data-fee-teamall],[data-fee-teamshare],[data-fee-filter],[data-fee-refund],[data-fee-unrefund]');
     if (!t) return;
     if (t.dataset.feeSet) { setFeeStatus([t.dataset.id], t.dataset.feeSet); return; }
     if (t.dataset.feeAct === 'amount') { openFeeAmountModal(); return; }
@@ -3094,6 +3459,8 @@ function setupFeesTab() {
       if (pend.length && window.confirm(`Mark all ${pend.length} pending player${pend.length === 1 ? '' : 's'} in ${g.name} as received (${inr(feeTotals(pend).pa)})?`)) setFeeStatus(pend.map(r => r.id), 'received');
       return;
     }
+    if (t.dataset.feeRefund) { setFeeRefund(t.dataset.feeRefund, true); return; }
+    if (t.dataset.feeUnrefund) { setFeeRefund(t.dataset.feeUnrefund, false); return; }
     if (t.dataset.feeFilter) { feeFilter.status = t.dataset.feeFilter; drawFees(); }
   });
   $id('feeSearch').addEventListener('input', e => { feeFilter.q = e.target.value; drawFeesTable(); });
@@ -3174,7 +3541,8 @@ function dashCard(cls, title, sub, body, link) {
 }
 
 function dashHtml() {
-  const all = participants;
+  const all = participants.filter(p => !isCancelled(p));   // cancelled players are not counted
+  const cancelledN = participants.length - all.length;
   const reg = all.filter(p => p.status === REGISTERED);
   const total = all.length, registered = reg.length, pending = total - registered;
   const pct = dashPct(registered, total);
@@ -3187,12 +3555,13 @@ function dashHtml() {
   const catOf = p => (p.category || '').trim() || DASH_NO_CAT;
 
   // ---- registrations per day / latest registrations, from the registration log
+  const regKeys = new Set(reg.map(p => normName(p.fullName) + '|' + (normalizeMobile(p.mobile) || '')));
   const perDay = new Map(), latest = [];
   log.forEach(l => {
     if (l.newStatus !== REGISTERED || l.prevStatus === REGISTERED) return;
     const d = dashParseTs(l.timestamp);
     if (d) perDay.set(dashDayKey(d), (perDay.get(dashDayKey(d)) || 0) + 1);
-    latest.push(l);
+    if (regKeys.has(normName(l.fullName) + '|' + (normalizeMobile(l.mobile) || ''))) latest.push(l);   // only people who are still registered
   });
   const today = perDay.get(dashDayKey(new Date())) || 0;
 
@@ -3207,14 +3576,14 @@ function dashHtml() {
   const remaining = Math.max(0, targetCount - registered);
   const kpi = (label, value, sub, color, hero) => `<div class="dkpi${hero ? ' hero' : ''}"${color ? ` style="--dk:${color}"` : ''}><div class="dk-label">${label}</div><div class="dk-value">${value}</div><div class="dk-sub">${sub}</div></div>`;
   const kpis = '<div class="dash-kpis">'
-    + kpi('Total players', total, 'on the list', 'linear-gradient(180deg,#4C6FE0,#2B3C9E)')
+    + kpi('Total players', total, cancelledN ? `excluding ${cancelledN} cancelled` : 'on the list', 'linear-gradient(180deg,#4C6FE0,#2B3C9E)')
     + kpi('Registered', registered, today ? `+${today} today` : `${pct}% of players`, 'linear-gradient(180deg,#34D399,#0E8F5F)')
     + kpi('Pending', pending, pending ? 'yet to register' : 'everyone is in', 'linear-gradient(180deg,#FFB547,#F86818)')
     + kpi('Registration', pct + '%', `${registered} of ${total}`, '', true)
     + kpi('Teams', teams.length, teams.length ? `${inTeams} players placed` : 'none formed yet', 'linear-gradient(180deg,#8B5CF6,#6B3FD0)')
     + kpi('Reserved', reserved.length, 'registered, no team', 'linear-gradient(180deg,#3CC8DC,#2B8FA0)')
     + kpi('Target', targetCount > 0 ? `${registered}/${targetCount}` : '\u2013', targetCount > 0 ? (remaining ? `${remaining} to go` : 'target reached') : 'not set', 'linear-gradient(180deg,#E8348C,#B21E68)')
-    + kpi('Categories', catNames.filter(n => n !== DASH_NO_CAT && catCount.get(n) > 0).length, 'in use', 'linear-gradient(180deg,#F5B21E,#946000)')
+    + kpi('Cancelled', cancelledN, cancelledN ? 'withdrew' : 'none so far', 'linear-gradient(180deg,#F25C54,#B3261E)')
     + '</div>';
 
   // ---- registration progress
@@ -3291,6 +3660,7 @@ function dashHtml() {
     ['Players without a followup person', noFollow, admin ? 'records' : 'followup']
   ];
   if (admin && feeData.amount > 0) attn.push(['Registered players with fee pending', feeTotals(feeRows()).pn, 'fees']);
+  if (admin && feesInUse()) { const toRefund = feeCancelledRows().filter(r => !r.refunded).length; if (toRefund) attn.push(['Cancelled players with a fee to refund', toRefund, 'cancelled']); }
   const attention = dashCard('s4', 'Needs attention', 'Tap a line to open the list.',
     '<ul class="dattn">' + attn.map(a => `<li><button type="button" data-goto="${a[2]}"><span>${a[0]}</span><span class="n${a[1] ? '' : ' ok'}">${a[1]}</span></button></li>`).join('') + '</ul>');
 
@@ -3387,6 +3757,7 @@ function renderAll() {
   renderTeams();
   renderDashboard();
   renderFees();
+  renderCancelled();
   renderOverallSummary();
   renderLog();
   populateCategoryDatalist();
@@ -3436,6 +3807,10 @@ function registerParticipant(participant) {
   }
   const prevStatus = participant.status;
   participant.status = REGISTERED;
+  if (prevStatus === CANCELLED) {   // coming back after cancelling: the team they had returns unless they already have one
+    if (!cleanTeam(participant.team) && cleanTeam(participant.prevTeam)) participant.team = participant.prevTeam;
+    clearCancelFields(participant);
+  }
 
   const entry = {
     timestamp: formatTimestamp(new Date()),
@@ -3480,31 +3855,7 @@ function undoLastRegistration() {
   scheduleSave();
 }
 
-function cancelRegistration(id) {
-  if (!isAdmin()) return;   // viewers never change anything
-  const participant = participants.find(p => p.id === id);
-  if (!participant || participant.status !== REGISTERED) return;
-  if (!confirm(`Cancel registration for ${participant.fullName}? They will move back to Pending.`)) return;
-  const prevStatus = participant.status;
-  const prevCategory = participant.category;
-  const cancelEntry = {
-    timestamp: formatTimestamp(new Date()),
-    fullName: participant.fullName,
-    mobile: participant.mobile,
-    followup: participant.followup,
-    category: prevCategory,
-    prevStatus: prevStatus,
-    newStatus: NOT_REGISTERED
-  };
-  participant.status = NOT_REGISTERED;
-  log.push(cancelEntry);
-  pendingLogOps.push({ type: 'push', entry: cancelEntry });
-  markParticipantDirty(participant.id);
-  if (lastRegisteredId === id) { lastRegisteredId = null; lastRegisteredIdDirty = true; }
-  renderAll();
-  refreshSuggestions();
-  scheduleSave();
-}
+// cancelRegistration(id) now opens the cancel dialog (see the Cancelled registrations section)
 
 // ---------------- Modal (edit participant / PIN entry) ----------------
 
@@ -3698,9 +4049,9 @@ function openEditModal(id) {
     <label for="editMobile">Mobile</label>
     <input id="editMobile" value="${escapeHtml(p.mobile)}">
     <label for="editCategory">Category ${isReg ? '(required while Registered)' : ''}</label>
-    <input id="editCategory" value="${escapeHtml(p.category)}" list="categoryDatalist">
+    <input id="editCategory" value="${escapeHtml(p.category || (p.status === CANCELLED ? p.prevCategory : '') || '')}" list="categoryDatalist">
     <label for="editTeam">Team</label>
-    <input id="editTeam" value="${escapeHtml(p.team)}" list="teamDatalist" placeholder="Optional">
+    <input id="editTeam" value="${escapeHtml(p.team || (p.status === CANCELLED ? p.prevTeam : '') || '')}" list="teamDatalist" placeholder="Optional">
     <label for="editTshirt">T-shirt size</label>
     <select id="editTshirt">${tshirtOptionsHtml(p.tshirt)}</select>
     <label for="editReference">Reference name (who brought this player)</label>
@@ -3708,7 +4059,8 @@ function openEditModal(id) {
     <label for="editStatus">Status</label>
     <select id="editStatus">
       <option value="${REGISTERED}" ${p.status === REGISTERED ? 'selected' : ''}>Registered</option>
-      <option value="${NOT_REGISTERED}" ${p.status !== REGISTERED ? 'selected' : ''}>Not Registered</option>
+      <option value="${NOT_REGISTERED}" ${isPending(p) ? 'selected' : ''}>Not Registered</option>
+      <option value="${CANCELLED}" ${p.status === CANCELLED ? 'selected' : ''}>Cancelled</option>
     </select>
     <div class="modal-warning" id="editWarning"></div>
     <div class="btn-row">
@@ -3741,7 +4093,7 @@ function saveEdit(id) {
   const team = canonicalTeam(document.getElementById('editTeam').value);
   const reference = cleanTeam(document.getElementById('editReference').value);
   const tshirt = normalizeTshirt(document.getElementById('editTshirt').value);
-  const newStatus = document.getElementById('editStatus').value === REGISTERED ? REGISTERED : NOT_REGISTERED;
+  const sv = document.getElementById('editStatus').value, newStatus = sv === REGISTERED ? REGISTERED : sv === CANCELLED ? CANCELLED : NOT_REGISTERED;
 
   if (!fullName) {
     warnEl.textContent = 'Full name is required.';
@@ -3783,6 +4135,8 @@ function saveEdit(id) {
   p.reference = reference;
   p.tshirt = tshirt;
   p.status = newStatus;
+  if (newStatus === CANCELLED) applyCancellationCore(p, '');          // leaves team and category, keeps them for the Cancelled list
+  else if (prevStatus === CANCELLED) clearCancelFields(p);
   markParticipantDirty(p.id);
 
   if (prevStatus !== newStatus) {
@@ -3791,7 +4145,7 @@ function saveEdit(id) {
       fullName: p.fullName,
       mobile: p.mobile,
       followup: p.followup,
-      category: p.category,
+      category: p.category || (newStatus === CANCELLED ? p.prevCategory : '') || '',
       prevStatus: prevStatus,
       newStatus: newStatus
     };
@@ -3925,7 +4279,7 @@ function renderSuggestions(query) {
   box.innerHTML = matches.slice(0, 50).map((p, i) =>
     `<div class="suggestion-item${i === highlightedIndex ? ' highlighted' : ''}" data-index="${i}">
       <span>${escapeHtml(p.fullName)}</span>
-      <span class="sub">${escapeHtml(p.followup)}</span>
+      <span class="sub">${escapeHtml(p.followup)}${p.status === CANCELLED ? ' \u00b7 cancelled earlier' : ''}</span>
     </div>`
   ).join('');
   box.classList.add('show');
@@ -3967,7 +4321,7 @@ function selectSuggestion(idx) {
   document.getElementById('suggestions').classList.remove('show');
   const catInput = document.getElementById('categoryInput');
   if (catInput) {
-    catInput.value = chosen.category || '';
+    catInput.value = chosen.category || chosen.prevCategory || '';
     catInput.focus();
     renderCategorySuggestions(catInput.value, { full: true });
   } else {
@@ -4282,7 +4636,7 @@ function parseDelimited(text) {
     .map(r => {
       const cell = k => (idx[k] >= 0 && r[idx[k]] != null) ? String(r[idx[k]]).trim() : '';
       let status = cell('status') || NOT_REGISTERED;
-      status = status.toLowerCase() === 'registered' ? REGISTERED : NOT_REGISTERED;
+      status = status.toLowerCase() === 'registered' ? REGISTERED : status.toLowerCase() === 'cancelled' ? CANCELLED : NOT_REGISTERED;
       let team = cleanTeam(cell('team'));
       if (team) {
         const k = team.toLowerCase();
@@ -4414,6 +4768,7 @@ function setupDataTab() {
       ops.forEach(({ p, patch }) => {
         const prev = p.status;
         Object.assign(p, patch);
+        if (patch.status === CANCELLED) applyCancellationCore(p, ''); else if (prev === CANCELLED && patch.status) clearCancelFields(p);
         if (patch.status && patch.status !== prev) logStatusChange(p, prev);
         if (patch.category) { categoryMaster = Array.isArray(categoryMaster) ? categoryMaster : []; if (!categoryMaster.includes(patch.category)) { categoryMaster.push(patch.category); categoryMasterDirty = true; } }
         markParticipantDirty(p.id);
@@ -4788,7 +5143,7 @@ function setupExcelButtons() {
     downloadXlsx(tSlug() + '_registered.xlsx', 'Registered', PARTICIPANT_HEADER, participantRows(rows));
   });
   document.getElementById('btnExcelPending').addEventListener('click', () => {
-    const rows = participants.filter(p => p.status !== REGISTERED).slice().sort((a, b) => {
+    const rows = participants.filter(isPending).slice().sort((a, b) => {
       const f = a.followup.localeCompare(b.followup);
       return f !== 0 ? f : a.fullName.localeCompare(b.fullName);
     });
@@ -4810,7 +5165,7 @@ function setupExcelButtons() {
   document.getElementById('btnExportAllXlsx').addEventListener('click', () => {
     const wb = XLSX.utils.book_new();
     const registeredRows = participants.filter(p => p.status === REGISTERED).slice().sort((a, b) => a.fullName.localeCompare(b.fullName));
-    const pendingRows = participants.filter(p => p.status !== REGISTERED).slice().sort((a, b) => {
+    const pendingRows = participants.filter(isPending).slice().sort((a, b) => {
       const f = a.followup.localeCompare(b.followup);
       return f !== 0 ? f : a.fullName.localeCompare(b.fullName);
     });
@@ -5331,7 +5686,7 @@ function buildConsolidatedMessage() {
   const s = computeStats();
   const summary = buildStatusCategorySummary();
   const regRows = participants.filter(p => p.status === REGISTERED).slice().sort((a, b) => a.fullName.localeCompare(b.fullName));
-  const pendRows = participants.filter(p => p.status !== REGISTERED).slice().sort((a, b) => a.fullName.localeCompare(b.fullName));
+  const pendRows = participants.filter(isPending).slice().sort((a, b) => a.fullName.localeCompare(b.fullName));
   const lines = [
     tName().toUpperCase() + ' - Consolidated report',
     `Total: ${s.total} | Registered: ${s.registered} | Pending: ${s.pending}`,
@@ -5389,7 +5744,7 @@ async function shareConsolidatedImage() {
   btn.textContent = 'Generating image...';
   try {
     const regRows = participants.filter(p => p.status === REGISTERED).slice().sort((a, b) => a.fullName.localeCompare(b.fullName));
-    const pendRows = participants.filter(p => p.status !== REGISTERED).slice().sort((a, b) => a.fullName.localeCompare(b.fullName));
+    const pendRows = participants.filter(isPending).slice().sort((a, b) => a.fullName.localeCompare(b.fullName));
     const summary = buildStatusCategorySummary();
     const sandbox = document.createElement('div');
     sandbox.innerHTML = `
@@ -5415,7 +5770,7 @@ async function shareConsolidatedImage() {
 
 function getGroupRows(groupKey, groupName, statusFilter) {
   return participants
-    .filter(p => (groupKey === 'category' ? ((p.status === REGISTERED && (p.category || '').trim()) || 'Not Registered') : ((p[groupKey] || '').trim() || '(blank)')) === groupName && (statusFilter === 'registered' ? p.status === REGISTERED : p.status !== REGISTERED))
+    .filter(p => !isCancelled(p) && (groupKey === 'category' ? ((p.status === REGISTERED && (p.category || '').trim()) || 'Not Registered') : ((p[groupKey] || '').trim() || '(blank)')) === groupName && (statusFilter === 'registered' ? p.status === REGISTERED : p.status !== REGISTERED))
     .slice()
     .sort((a, b) => a.fullName.localeCompare(b.fullName));
 }
@@ -5589,7 +5944,7 @@ function setupShareButtons() {
     shareParticipantRows(rows, tName().toUpperCase() + ' - Registered participants', tSlug() + '_registered.csv', 'followup');
   });
   document.getElementById('btnSharePending').addEventListener('click', () => {
-    const rows = participants.filter(p => p.status !== REGISTERED).slice().sort((a, b) => {
+    const rows = participants.filter(isPending).slice().sort((a, b) => {
       const f = a.followup.localeCompare(b.followup);
       return f !== 0 ? f : a.fullName.localeCompare(b.fullName);
     });
@@ -5618,7 +5973,7 @@ function normalizeMobile(raw) {
 }
 
 function logStatusChange(p, prev) {
-  const e = { timestamp: formatTimestamp(new Date()), fullName: p.fullName, mobile: p.mobile, followup: p.followup, category: p.category, prevStatus: prev, newStatus: p.status };
+  const e = { timestamp: formatTimestamp(new Date()), fullName: p.fullName, mobile: p.mobile, followup: p.followup, category: p.category || (p.status === CANCELLED ? p.prevCategory : '') || '', prevStatus: prev, newStatus: p.status };
   log.push(e);
   pendingLogOps.push({ type: 'push', entry: e });
   if (p.status !== REGISTERED && lastRegisteredId === p.id) { lastRegisteredId = null; lastRegisteredIdDirty = true; }
@@ -5702,7 +6057,7 @@ function renderRecords() {
   wrap.classList.toggle('editing', ed);
   const q = recordsFilterText.trim().toLowerCase();
   const rows = participants
-    .filter(p => matchesFilter(p, q) && (recordsStatusFilter === 'all' || (recordsStatusFilter === 'reg' ? p.status === REGISTERED : recordsStatusFilter === 'reserved' ? isReserved(p) : p.status !== REGISTERED)))
+    .filter(p => matchesFilter(p, q) && (recordsStatusFilter === 'all' || (recordsStatusFilter === 'reg' ? p.status === REGISTERED : recordsStatusFilter === 'reserved' ? isReserved(p) : recordsStatusFilter === 'cancelled' ? isCancelled(p) : isPending(p))))
     .slice().sort(recordsComparator);
   $id('recordsCount').textContent = rows.length === participants.length ? participants.length : `${rows.length} of ${participants.length}`;
   if (!participants.length) { wrap.innerHTML = '<div class="empty-state">No participants yet. Add one above.</div>'; return; }
@@ -5714,11 +6069,11 @@ function renderRecords() {
     const reg = p.status === REGISTERED;
     if (!ed) {
       return `<tr>${view(p, 'fullName', 'Full name')}${view(p, 'followup', 'Followup')}${view(p, 'mobile', 'Mobile')}`
-        + `<td data-label="Status"><span class="st-pill ${reg ? 'reg' : ''}">${reg ? 'Registered' : 'Not Registered'}</span></td>${view(p, 'category', 'Category')}<td data-label="Team">${cleanTeam(p.team) ? escapeHtml(p.team) : (reg ? '<span class="st-pill reserved">Reserved</span>' : '<span class="muted-dash">\u2014</span>')}</td>${view(p, 'tshirt', 'T-shirt')}${view(p, 'reference', 'Reference')}</tr>`;
+        + `<td data-label="Status"><span class="st-pill ${reg ? 'reg' : isCancelled(p) ? 'cancelled' : ''}">${statusLabel(p)}</span></td>${view(p, 'category', 'Category')}<td data-label="Team">${cleanTeam(p.team) ? escapeHtml(p.team) : (reg ? '<span class="st-pill reserved">Reserved</span>' : '<span class="muted-dash">\u2014</span>')}</td>${view(p, 'tshirt', 'T-shirt')}${view(p, 'reference', 'Reference')}</tr>`;
     }
     return `<tr data-row="${p.id}" class="${reg ? 'is-reg' : ''}">`
       + input(p, 'fullName', 'Full name') + input(p, 'followup', 'Followup', 'list="followupDatalist"') + input(p, 'mobile', 'Mobile', 'inputmode="tel"')
-      + `<td data-label="Status"><select class="cell-input" data-id="${p.id}" data-field="status"><option value="${REGISTERED}" ${reg ? 'selected' : ''}>Registered</option><option value="${NOT_REGISTERED}" ${reg ? '' : 'selected'}>Not Registered</option></select></td>`
+      + `<td data-label="Status"><select class="cell-input" data-id="${p.id}" data-field="status"><option value="${REGISTERED}" ${reg ? 'selected' : ''}>Registered</option><option value="${NOT_REGISTERED}" ${isPending(p) ? 'selected' : ''}>Not Registered</option><option value="${CANCELLED}" ${isCancelled(p) ? 'selected' : ''}>Cancelled</option></select></td>`
       + `<td data-label="Category"><select class="cell-input" data-id="${p.id}" data-field="category">${categoryOptionsHtml(p.category, reg)}</select></td>`
       + `<td data-label="Team"><select class="cell-input" data-id="${p.id}" data-field="team">${teamOptionsHtml(p.team, reg)}</select></td>`
       + `<td data-label="T-shirt"><select class="cell-input" data-id="${p.id}" data-field="tshirt">${tshirtOptionsHtml(p.tshirt)}</select></td>`
@@ -5773,11 +6128,19 @@ function applyRecordEdit(el) {
     if (dup && normalizeMobile(p.mobile) !== m) { el.value = p.mobile; return fail(`This number is already used by ${dup.fullName}. A mobile number can only be used once.`); }
     el.value = m; p.mobile = m;
   } else if (f === 'status') {
-    if (val === REGISTERED && !(p.category || '').trim()) {
+    if (val === CANCELLED) {
+      if (p.status !== CANCELLED) applyCancellationCore(p, '');
+    } else if (val === REGISTERED && p.status === CANCELLED) {
+      const c = (p.prevCategory || '').trim();
+      if (!c) { sel.value = CANCELLED; return recordsSay('This player had no category. Open Edit to choose one, then set Registered.', 'warn'); }
+      applyRestoreCore(p, c);
+    } else if (val === REGISTERED && !(p.category || '').trim()) {
       sel.value = NOT_REGISTERED; cat.classList.add('cell-err'); cat.focus();
       return recordsSay('Enter a category first, then set the status to Registered.', 'warn');
+    } else {
+      p.status = val === REGISTERED ? REGISTERED : NOT_REGISTERED;
+      if (prev === CANCELLED) clearCancelFields(p);
     }
-    p.status = val === REGISTERED ? REGISTERED : NOT_REGISTERED;
   } else if (f === 'category') {
     let v = val;
     if (v === NEW_CATEGORY) {
@@ -5990,7 +6353,7 @@ function signupMatch(s) {
   return { byName, sameNumber, queueDup };
 }
 const signupFollowup = (s, m) => String(s.followup || (m.byName && m.byName.followup) || '').trim();
-const signupCategory = (s, m) => String(s.category || (m.byName && m.byName.category) || '').trim();
+const signupCategory = (s, m) => String(s.category || (m.byName && (m.byName.category || m.byName.prevCategory)) || '').trim();
 // Safe to add without a decision: nothing is missing, no shared number, not already registered.
 function autoOk(s) {
   const m = signupMatch(s);
@@ -6032,7 +6395,7 @@ function approveSignup(docId, auto) {
   if (m.queueDup) { if (!auto) alert(`Another sign-up with this mobile number (${m.queueDup.fullName}) arrived first.\n\nA mobile number can only be used once. Dismiss one of them.`); return; }
   // An existing player's followup / category fill in automatically when you leave them blank.
   const followup = val('followup') || String((m.byName && m.byName.followup) || '').trim();
-  const category = val('category') || String((m.byName && m.byName.category) || '').trim();
+  const category = val('category') || String((m.byName && (m.byName.category || m.byName.prevCategory)) || '').trim();
   const reference = val('reference'), team = canonicalTeam(val('team'));
   const missing = [];
   if (!fullName) missing.push(['fullName', 'full name']);
@@ -6059,6 +6422,7 @@ function approveSignup(docId, auto) {
     if (!normalizeMobile(p.mobile)) p.mobile = mobile;
     if (reference && !(p.reference || '').trim()) p.reference = reference;
     if (team && !cleanTeam(p.team)) p.team = team;
+    if (prev === CANCELLED) { if (!cleanTeam(p.team) && cleanTeam(p.prevTeam)) p.team = p.prevTeam; clearCancelFields(p); }
     if (prev !== REGISTERED) logStatusChange(p, prev);
   } else {
     p = { id: 'qr_' + docId, fullName, followup, mobile, status: REGISTERED, category, team, reference };
@@ -6198,7 +6562,7 @@ function renderQr() {
     if (m.byName && m.byName.status === REGISTERED) { info = '<span class="st-pill reg">Already registered</span>'; canAdd = false; }
     else if (m.sameNumber) info = `<span class="warn-txt dupnum">Number already used by ${escapeHtml(m.sameNumber.fullName)}</span>`;
     else if (m.queueDup) info = `<span class="warn-txt dupnum">Same number as an earlier sign-up (${escapeHtml(m.queueDup.fullName)})</span>`;
-    else if (m.byName) info = '<span class="st-pill">Existing person: will be marked Registered</span>';
+    else if (m.byName) info = m.byName.status === CANCELLED ? '<span class="st-pill">Cancelled earlier: will be registered again</span>' : '<span class="st-pill">Existing person: will be marked Registered</span>';
     else info = '<span class="st-pill reg">New person</span>';
     let note = '';
     if (m.sameNumber) note = 'A number can only be used once. If this is the same person, change the name here to match their record.';
@@ -6417,7 +6781,7 @@ function teamCardHtml(name, players, isUnassigned) {
     const sub = [];
     if ((p.followup || '').trim()) sub.push('Followup: ' + escapeHtml(p.followup));
     if ((p.reference || '').trim()) sub.push('Brought by: ' + escapeHtml(p.reference));
-    if (p.status !== REGISTERED) sub.push('Not registered');
+    if (p.status !== REGISTERED) sub.push(isCancelled(p) ? 'Cancelled' : 'Not registered');
     const pill = (p.category || '').trim() ? `<div class="team-pill-line">${catPillHtml(p.category)}</div>` : '';
     return `<tr class="${cc}${isLeadClass(cc) ? ' lead' : ''}"><td class="num"><span class="team-idx">${i + 1}</span></td><td><div class="team-pname">${escapeHtml(p.fullName)}</div>${pill}${sub.length ? `<div class="team-sub">${sub.join(' \u00B7 ')}</div>` : ''}</td><td class="team-mob">${escapeHtml(p.mobile)}</td></tr>`;
   }).join('');
@@ -6889,7 +7253,7 @@ function setupQuickJump() {
     const players = q ? participants.filter(p => ((p.fullName || '') + ' ' + (p.mobile || '') + ' ' + (p.team || '') + ' ' + (p.category || '')).toLowerCase().includes(q))
       .slice(0, 8).map(p => ({
         kind: 'player', name: p.fullName, label: p.fullName, icon: userIcon,
-        sub: [p.status === REGISTERED ? (p.category || 'Registered') : 'Pending', cleanTeam(p.team)].filter(Boolean).join(' \u00B7 ')
+        sub: [p.status === REGISTERED ? (p.category || 'Registered') : (isCancelled(p) ? 'Cancelled' : 'Pending'), cleanTeam(p.team)].filter(Boolean).join(' \u00B7 ')
       })) : [];
     let html = '';
     if (players.length) { html += '<div class="cmdk-group">Players</div>'; players.forEach(p => { items.push(p); html += itemHtml(p, items.length - 1); }); }
@@ -7819,7 +8183,7 @@ function setupStatsTab() {
 
 // ---------------- Which version is this? ----------------
 // The page shows its own version at the bottom, and quietly checks the website for a newer one (cached copies are common on phones).
-const APP_BUILD = 2026121512;   // YYYYMMDD + two digits
+const APP_BUILD = 2026121514;   // YYYYMMDD + two digits
 const buildLabel = b => { const t = String(b); return t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6, 8) + ' #' + parseInt(t.slice(8), 10); };
 async function checkForNewVersion() {
   if (location.protocol === 'file:') return;
@@ -7849,6 +8213,7 @@ async function init() {
   setupTabs();
   setupDashboard();
   setupFeesTab();
+  setupCancelledTab();
   subscribeFees();
   applyRole();
   setupAccessUi();
