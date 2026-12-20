@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026121514">
+<meta name="app-build" content="2026121516">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Anand APL 2026 - Tournament Registration</title>
 <meta name="theme-color" content="#1A2257">
@@ -219,6 +219,8 @@
   .fee-cancel-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:10px 0; border-bottom:1px solid var(--border); }
   .fee-cancel-row:last-child { border-bottom:0; }
   .fee-cancel-row .l-main { flex:1; min-width:150px; }
+  .fee-cancel-row .l-name { font-size:14px; font-weight:700; }
+  .fee-cancel-row .l-sub { margin-top:2px; font-size:12.5px; color:var(--muted); }
   .fee-state { padding:2px 10px; font-size:11.5px; font-weight:800; border-radius:999px; white-space:nowrap; }
   .fee-state.held { color:var(--amber); background:var(--amber-bg); } .fee-state.done { color:var(--green); background:var(--green-bg); }
   .fee-mini { padding:6px 12px; font:inherit; font-size:12px; font-weight:700; color:var(--link); background:var(--card); border:1px solid var(--border); border-radius:10px; cursor:pointer; }
@@ -1587,6 +1589,13 @@
     <div id="feesNotice"></div>
     <div class="dash-kpis" id="feesKpis"></div>
     <div class="dash-card s12"><h3>Teams</h3><p class="dc-sub">Tap a team name to show only its players below.</p><div class="fee-teams" id="feesTeams"></div></div>
+    <div class="dash-card s12" id="feesOrphansCard" hidden>
+      <h3>Fee marked received, but not registered</h3>
+      <p class="dc-sub" id="feesOrphansSum"></p>
+      <p class="dc-sub">If the money was <b>not actually received</b>, tap <b>Not received</b>. If the player really paid and has left, use <b>Edit player</b> and set them to <b>Cancelled</b>, so the refund can be tracked.</p>
+      <div id="feesOrphansBody"></div>
+      <div class="btn-row" style="margin-top:14px;"><button type="button" class="btn" id="feesOrphansAll" data-fee-notrecall>Mark all as not received</button></div>
+    </div>
     <div class="dash-card s12" id="feesCancelledCard" hidden><h3>Cancelled players</h3><p class="dc-sub">These players paid and then cancelled. Mark the fee refunded once you have returned it. They are not counted in the totals above.</p><div id="feesCancelledBody"></div></div>
     <div class="dash-card s12">
       <h3>Players</h3><p class="dc-sub">Tap Received or Pending for each player. Tap a fee amount to set a different amount for that player.</p>
@@ -2875,7 +2884,7 @@ function drawCancelled() {
     const f = useFees ? feeOf(p.id) : null;
     const feeCell = !useFees ? '' : `<td data-label="Fee"${f ? '' : ' class="fee-none"'}>${!f ? '<span class="muted-dash">\u2014</span>' : f.refunded
       ? `<span class="fee-state done">${inr(f.amount)} refunded${f.rt ? ' \u00b7 ' + escapeHtml(cancelDate(f.rt)) : ''}</span> <button type="button" class="fee-mini" data-unrefund="${escapeHtml(p.id)}">Undo</button>`
-      : `<span class="fee-state held">${inr(f.amount)} held</span> <button type="button" class="fee-mini" data-refund="${escapeHtml(p.id)}">Mark refunded</button>`}</td>`;
+      : `<span class="fee-state held">${inr(f.amount)} held</span> <button type="button" class="fee-mini" data-refund="${escapeHtml(p.id)}">Mark refunded</button> <button type="button" class="fee-mini" data-notrec="${escapeHtml(p.id)}">Not received</button>`}</td>`;
     return `<tr><td data-label="#">${i + 1}</td><td data-label="Player"><b>${escapeHtml(p.fullName)}</b></td>`
       + `<td data-label="Was in">${escapeHtml(cleanTeam(p.prevTeam) || 'No team')}</td>`
       + `<td data-label="Category">${p.prevCategory ? escapeHtml(p.prevCategory) : '<span class="muted-dash">\u2014</span>'}</td>`
@@ -3011,11 +3020,12 @@ function setupCancelledTab() {
   if (tabBtn) tabBtn.addEventListener('click', () => { if (isAdmin()) drawCancelled(); });
   panel.addEventListener('click', e => {
     if (!isAdmin()) return;
-    const t = e.target.closest('[data-restore],[data-refund],[data-unrefund],.edit-btn');
+    const t = e.target.closest('[data-restore],[data-refund],[data-unrefund],[data-notrec],.edit-btn');
     if (!t) return;
     if (t.dataset.restore) restoreRegistration(t.dataset.restore);
     else if (t.dataset.refund) setFeeRefund(t.dataset.refund, true);
     else if (t.dataset.unrefund) setFeeRefund(t.dataset.unrefund, false);
+    else if (t.dataset.notrec) setFeeStatus([t.dataset.notrec], 'pending');
     else if (t.classList.contains('edit-btn')) openEditModal(t.dataset.id);
   });
   $id('cancelledSearch').addEventListener('input', e => { cancelledQuery = e.target.value; drawCancelled(); });
@@ -3156,7 +3166,7 @@ function feeOrphans() {
     if (e.s !== 'received' || reg.has(id)) return;
     const p = participants.find(x => x.id === id);
     if (p && isCancelled(p)) return;   // handled in the Cancelled players card
-    out.push({ id, name: p ? p.fullName : '(removed player)', amount: e.a !== undefined ? e.a : feeData.amount });
+    out.push({ id, name: p ? p.fullName : '(removed player)', amount: e.a !== undefined ? e.a : feeData.amount, exists: !!p, state: p ? statusLabel(p) : 'Removed from the list' });
   });
   return out;
 }
@@ -3179,11 +3189,20 @@ function drawFees() {
   if (feesError) notice = `<div class="fee-notice">${escapeHtml(feesError)}</div>`;
   else if (!feesLoaded) notice = '<div class="fee-notice info">Loading the fee records\u2026</div>';
   else if (!feeData.amount && !rows.some(r => r.custom)) notice = '<div class="fee-notice info"><span><b>Set the fee amount</b> to start tracking. Then mark each player Received or Pending.</span><button type="button" class="btn primary small" data-fee-act="amount">Set fee amount</button></div>';
-  if (orphans.length) {
-    const sum = orphans.reduce((n, o) => n + o.amount, 0);
-    notice += `<div class="fee-notice"><span><b>${inr(sum)}</b> was received from ${plural(orphans.length, 'player')} who ${orphans.length === 1 ? 'is' : 'are'} no longer registered: ${escapeHtml(orphans.map(o => o.name).join(', '))}. ${orphans.length === 1 ? 'It is' : 'These are'} not in the totals below.</span></div>`;
-  }
   $id('feesNotice').innerHTML = notice;
+  // a fee marked received for someone who is not registered: fix it here
+  const oCard = $id('feesOrphansCard');
+  if (oCard) {
+    oCard.hidden = !orphans.length;
+    if (orphans.length) {
+      const sum = orphans.reduce((n, o) => n + o.amount, 0);
+      $id('feesOrphansSum').textContent = `${inr(sum)} marked received from ${plural(orphans.length, 'player')} who ${orphans.length === 1 ? 'is' : 'are'} not registered, so it is not in the totals above.`;
+      $id('feesOrphansBody').innerHTML = orphans.map(o => `<div class="fee-cancel-row"><div class="l-main"><div class="l-name">${escapeHtml(o.name)}</div><div class="l-sub">${escapeHtml(o.state)}</div></div><b class="fee-amt">${inr(o.amount)}</b>`
+        + `<button type="button" class="fee-mini" data-fee-notrec="${escapeHtml(o.id)}">Not received</button>`
+        + (o.exists ? `<button type="button" class="fee-mini" data-fee-editplayer="${escapeHtml(o.id)}">Edit player</button>` : '') + '</div>').join('');
+      $id('feesOrphansAll').style.display = orphans.length > 1 ? '' : 'none';
+    }
+  }
   // headline numbers
   const pct = T.expected ? Math.round(T.ra / T.expected * 1000) / 10 : 0;
   const kpi = (label, value, sub, color, hero) => `<div class="dkpi${hero ? ' hero' : ''}"${color ? ` style="--dk:${color}"` : ''}><div class="dk-label">${label}</div><div class="dk-value">${value}</div><div class="dk-sub">${sub}</div></div>`;
@@ -3208,7 +3227,7 @@ function drawFees() {
   if (cCard) {
     cCard.hidden = !cRows.length;
     if (cRows.length) $id('feesCancelledBody').innerHTML = cRows.map(r => `<div class="fee-cancel-row"><div class="l-main"><div class="l-name">${escapeHtml(r.name)}</div><div class="l-sub">${escapeHtml(r.teamName)}${r.at ? ' \u00b7 cancelled ' + escapeHtml(cancelDate(r.at)) : ''}</div></div><b class="fee-amt">${inr(r.amount)}</b>`
-      + (r.refunded ? `<span class="fee-state done">Refunded${r.rt ? ' \u00b7 ' + escapeHtml(cancelDate(r.rt)) : ''}</span><button type="button" class="fee-mini" data-fee-unrefund="${escapeHtml(r.id)}">Undo</button>` : `<span class="fee-state held">Held</span><button type="button" class="fee-mini" data-fee-refund="${escapeHtml(r.id)}">Mark refunded</button>`) + '</div>').join('');
+      + (r.refunded ? `<span class="fee-state done">Refunded${r.rt ? ' \u00b7 ' + escapeHtml(cancelDate(r.rt)) : ''}</span><button type="button" class="fee-mini" data-fee-unrefund="${escapeHtml(r.id)}">Undo</button>` : `<span class="fee-state held">Held</span><button type="button" class="fee-mini" data-fee-refund="${escapeHtml(r.id)}">Mark refunded</button><button type="button" class="fee-mini" data-fee-notrec="${escapeHtml(r.id)}">Not received</button>`) + '</div>').join('');
   }
   // filter bar
   const chip = (k, label, n) => `<button type="button" class="fee-chip${feeFilter.status === k ? ' on' : ''}" data-fee-filter="${k}">${label} <b>${n}</b></button>`;
@@ -3446,7 +3465,7 @@ function setupFeesTab() {
   if (tabBtn) tabBtn.addEventListener('click', () => { if (isAdmin()) { subscribeFees(); drawFees(); } });
   panel.addEventListener('click', e => {
     if (!isAdmin()) return;
-    const t = e.target.closest('[data-fee-set],[data-fee-act],[data-fee-custom],[data-fee-team],[data-fee-teamall],[data-fee-teamshare],[data-fee-filter],[data-fee-refund],[data-fee-unrefund]');
+    const t = e.target.closest('[data-fee-set],[data-fee-act],[data-fee-custom],[data-fee-team],[data-fee-teamall],[data-fee-teamshare],[data-fee-filter],[data-fee-refund],[data-fee-unrefund],[data-fee-notrec],[data-fee-notrecall],[data-fee-editplayer]');
     if (!t) return;
     if (t.dataset.feeSet) { setFeeStatus([t.dataset.id], t.dataset.feeSet); return; }
     if (t.dataset.feeAct === 'amount') { openFeeAmountModal(); return; }
@@ -3459,6 +3478,13 @@ function setupFeesTab() {
       if (pend.length && window.confirm(`Mark all ${pend.length} pending player${pend.length === 1 ? '' : 's'} in ${g.name} as received (${inr(feeTotals(pend).pa)})?`)) setFeeStatus(pend.map(r => r.id), 'received');
       return;
     }
+    if (t.dataset.feeNotrec) { setFeeStatus([t.dataset.feeNotrec], 'pending'); return; }
+    if (t.dataset.feeNotrecall !== undefined) {
+      const ids = feeOrphans().map(o => o.id);
+      if (ids.length && window.confirm(`Mark the fee as not received for all ${ids.length} of these players?`)) setFeeStatus(ids, 'pending');
+      return;
+    }
+    if (t.dataset.feeEditplayer) { openEditModal(t.dataset.feeEditplayer); return; }
     if (t.dataset.feeRefund) { setFeeRefund(t.dataset.feeRefund, true); return; }
     if (t.dataset.feeUnrefund) { setFeeRefund(t.dataset.feeUnrefund, false); return; }
     if (t.dataset.feeFilter) { feeFilter.status = t.dataset.feeFilter; drawFees(); }
@@ -8183,7 +8209,7 @@ function setupStatsTab() {
 
 // ---------------- Which version is this? ----------------
 // The page shows its own version at the bottom, and quietly checks the website for a newer one (cached copies are common on phones).
-const APP_BUILD = 2026121514;   // YYYYMMDD + two digits
+const APP_BUILD = 2026121516;   // YYYYMMDD + two digits
 const buildLabel = b => { const t = String(b); return t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6, 8) + ' #' + parseInt(t.slice(8), 10); };
 async function checkForNewVersion() {
   if (location.protocol === 'file:') return;
